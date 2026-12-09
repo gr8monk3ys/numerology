@@ -15,7 +15,7 @@ from published method guides rather than against its own output. The cases in
 the tests assert the same numbers. "Thomas John Hancock", for instance, must
 come out as Expression 70 -> 7, Soul Urge 20 -> 2, Personality 50 -> 5, Karmic
 Lessons [7, 9], Hidden Passion 1, Subconscious Self 7, Balance 2, and a Life
-Path of 3 for 1990-05-15. 59 tests across 2 files, ~13 ms.
+Path of 3 for 1990-05-15.
 
 <p align="center">
   <img src="docs/screenshot.png" alt="The home page: an astronomical dial set to a sample name, beside the form that sets it to yours" width="720">
@@ -81,18 +81,21 @@ bun run start    # serve the build
 ## Tests and checks
 
 ```bash
-bun run test     # vitest, lib/numerology/*.test.ts
-bun run lint     # eslint via next lint
-bunx tsc --noEmit
+bun run test     # vitest, every *.test.ts(x) under lib/ and components/
+bun run lint     # eslint
+bun run typecheck
+bun run check    # lint, typecheck, dependency boundaries, tests and the build
+bun run test:e2e # Playwright smoke spec
 bun run test:mutation  # Stryker on lib/numerology, report in reports/mutation/ (local only, ~1.5 min)
 ```
 
 The test cases are worked examples from published numerology method guides
 (Decoz, numerology.com and others), recorded in
-[`content/data/methods_*.json`](content/data). CI runs lint, typecheck, tests
-and the build on every push and pull request.
+[`content/data/methods_*.json`](content/data). CI runs lint, typecheck, the
+dependency-boundary check, tests, the build and the Playwright smoke spec on
+every pull request and every push to `main`.
 
-Built with Next.js 15, React 19, Tailwind CSS v4 and TypeScript.
+Built with Next.js 16, React 19, Tailwind CSS v4 and TypeScript.
 
 ## Disclaimer
 
