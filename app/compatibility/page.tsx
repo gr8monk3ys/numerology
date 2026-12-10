@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { CompatibilityForm } from "@/components/compatibility/CompatibilityForm";
 import { PageHeader, StatusBadge } from "@/components/ui/SectionHeading";
 
-export const metadata: Metadata = {
-  title: "Numerology Compatibility",
-  description:
-    "Compare two Life Path numbers to reveal your numerological compatibility — harmony score, strengths, and relationship guidance.",
-};
+export const metadata: Metadata = pageMetadata("/compatibility");
 
 export default function CompatibilityPage() {
   return (

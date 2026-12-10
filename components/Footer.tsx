@@ -62,6 +62,9 @@ export function Footer() {
         <div className="container-page flex flex-col gap-2 py-5 text-base text-bone-400 sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} Numen</span>
           <span>Every calculation runs on your device. Your name and birth date are never sent.</span>
+          <a href="https://lscaturchio.xyz" className="transition-colors hover:text-gold-200">
+            Built by Lorenzo Scaturchio
+          </a>
         </div>
       </div>
     </footer>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DialHero } from "@/components/home/DialHero";
@@ -6,6 +7,9 @@ import { AdSlot } from "@/components/AdSense";
 import { AD_SLOTS } from "@/lib/adsense";
 import { buildReading, classifyLetters } from "@/lib/numerology";
 import { CORE_NUMBER_KEYS, lifePathMeanings, pick } from "@/lib/content";
+import { pageMetadata, siteJsonLd } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata("/");
 
 const BEYOND = [
   { title: "Tarot birth card", desc: "The Major Arcana card that carries the theme of your whole life." },
@@ -28,6 +32,7 @@ const EXPRESSION = SAMPLE.core.expression;
 export default function HomePage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd()) }} />
       <DialHero
         sample={SAMPLE}
         sampleCaption="A sample setting: Ada Augusta Byron, born 10 December 1815. Press a row to swing the hand to it."

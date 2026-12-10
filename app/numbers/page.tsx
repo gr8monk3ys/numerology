@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { NumbersGrid, type NumberCardData } from "@/components/numbers/NumbersGrid";
 import { lifePathMeanings, correspondences, CORE_NUMBER_KEYS, pick } from "@/lib/content";
 import { PageHeader } from "@/components/ui/SectionHeading";
 
-export const metadata: Metadata = {
-  title: "Number Meanings",
-  description:
-    "An encyclopedia of numerology number meanings — 1 through 9 plus the master numbers 11, 22 and 33, with tarot and astrological correspondences.",
-};
+export const metadata: Metadata = pageMetadata("/numbers");
 
 // Built once at module scope: static content, the same for every request.
 const NUMBERS: NumberCardData[] = CORE_NUMBER_KEYS.map((key) => {

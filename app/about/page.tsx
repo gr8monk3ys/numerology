@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { NumberOrb } from "@/components/ui/NumberOrb";
 import { ArrowRight } from "lucide-react";
 import { PageHeader, SectionRow } from "@/components/ui/SectionHeading";
 import { PYTHAGOREAN, CHALDEAN } from "@/lib/numerology";
 
-export const metadata: Metadata = {
-  title: "How Numerology Works",
-  description:
-    "Understand the methods behind Numen — the Pythagorean and Chaldean systems, reduction, master numbers 11/22/33, and karmic debt numbers.",
-};
+export const metadata: Metadata = pageMetadata("/about");
 
 function LetterGrid({ table }: { table: Record<string, number> }) {
   const byNumber: Record<number, string[]> = {};

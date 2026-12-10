@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ForecastForm } from "@/components/forecast/ForecastForm";
 import { PageHeader, StatusBadge } from "@/components/ui/SectionHeading";
 
-export const metadata: Metadata = {
-  title: "Personal Year Forecast",
-  description:
-    "Discover your Personal Year, Month and Day, plus the four Pinnacles and Challenges that shape the seasons of your life.",
-};
+export const metadata: Metadata = pageMetadata("/forecast");
 
 export default function ForecastPage() {
   return (

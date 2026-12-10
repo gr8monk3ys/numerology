@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seo } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -30,10 +31,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { number } = await params;
   const m = pick(lifePathMeanings, number);
-  return {
-    title: m ? `${number} · ${m.title}` : `Number ${number}`,
-    description: m?.summary,
-  };
+  return seo(`/numbers/${number}`, `${m ? `${number} · ${m.title}` : `Number ${number}`} · Numen`, m?.summary);
 }
 
 export default async function NumberDetailPage({
