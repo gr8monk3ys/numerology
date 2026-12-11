@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DialHero } from "@/components/home/DialHero";
+import { DemoVideo } from "@/components/home/DemoVideo";
 import { NumberOrb } from "@/components/ui/NumberOrb";
 import { AdSlot } from "@/components/AdSense";
 import { AD_SLOTS } from "@/lib/adsense";
@@ -32,6 +33,8 @@ export default function HomePage() {
         sample={SAMPLE}
         sampleCaption="A sample setting: Ada Augusta Byron, born 10 December 1815. Press a row to swing the hand to it."
       />
+
+      <DemoVideo />
 
       {/* Beyond the six rings: the one sky field on the page. */}
       <section className="frame-raised mt-24">
