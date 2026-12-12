@@ -41,12 +41,10 @@ export const metadata: Metadata = {
     "esoteric",
     "numerology calculator",
   ],
-  openGraph: {
-    title: "Numen · Esoteric Numerology Calculator",
-    description:
-      "Reveal the hidden numbers of your name and birth date with a complete esoteric numerology suite.",
-    type: "website",
-  },
+  // Each page sets its own title, description, canonical address and preview card (lib/seo.ts); these are what
+  // a page that forgets (the 404) falls back to. The preview image is app/opengraph-image.tsx.
+  openGraph: { siteName: "Numen", type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
   // Lets AdSense verify the site without waiting for its script to load.
   other: { "google-adsense-account": ADSENSE_PUBLISHER_ID },
 };

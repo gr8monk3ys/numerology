@@ -52,8 +52,9 @@ export function DialHero({ sample, sampleCaption }: { sample: Reading; sampleCap
         <div className="px-5 pt-10 sm:px-8 lg:col-start-2 lg:pt-10 lg:pr-[max(2rem,calc((100vw-72rem)/2+2rem))] lg:pl-12">
           <h1 className="text-[clamp(2.75rem,5.4vw,5rem)]">The hours written in your name</h1>
           <p className="mt-5 max-w-md text-lg text-bone-200">
-            Give a name and a day of birth. The dial turns to your numbers and
-            shows every sum it took to reach them.
+            Numen is a free numerology calculator. Give a name and a day of
+            birth: the dial turns to your numbers and shows every sum it took
+            to reach them.
           </p>
 
           <form onSubmit={handleSubmit} noValidate className="mt-6 max-w-md space-y-4">

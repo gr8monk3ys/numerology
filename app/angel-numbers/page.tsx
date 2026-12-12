@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { AngelLookup } from "@/components/angel/AngelLookup";
 import { NumberOrb } from "@/components/ui/NumberOrb";
 import { PageHeader, SectionRow } from "@/components/ui/SectionHeading";
 import { angelNumbers } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "Angel Numbers",
-  description:
-    "Decode angel numbers like 111, 222, 444 and 1234 — repeating sequences read as messages of guidance from the universe.",
-};
+export const metadata: Metadata = pageMetadata("/angel-numbers");
 
 export default function AngelNumbersPage() {
   return (

@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ReadingForm } from "@/components/reading/ReadingForm";
 import { PageHeader, StatusBadge } from "@/components/ui/SectionHeading";
 
-export const metadata: Metadata = {
-  title: "Full Numerology Reading",
-  description:
-    "Enter your name and birth date for a complete numerology reading: Life Path, Expression, Soul Urge, Personality, karmic debts, pinnacles, forecasts and esoteric correspondences.",
-};
+export const metadata: Metadata = pageMetadata("/reading");
 
 export default function ReadingPage() {
   return (
