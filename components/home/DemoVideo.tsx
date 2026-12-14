@@ -2,20 +2,23 @@
 export function DemoVideo() {
   return (
     <section className="container-page pt-24" aria-labelledby="demo-heading">
-      <h2 id="demo-heading" className="max-w-2xl text-4xl sm:text-5xl">See Numen in 35 seconds</h2>
+      <h2 id="demo-heading" className="max-w-2xl text-4xl sm:text-5xl">See every feature in 71 seconds</h2>
       <p className="mt-4 max-w-2xl text-lg text-bone-200">
-        A name and a birth date become six core numbers, and the full reading
-        adds tarot birth cards, karmic debts, life cycles and angel numbers.
+        A real walk through Numen: the dial, a full reading, compatibility,
+        angel numbers and the number pages, each one working.
       </p>
       <div className="frame mt-10 py-8">
         <video
-          src="/videos/numen-demo.mp4"
           controls
           playsInline
-          preload="metadata"
+          preload="none"
+          poster="/videos/numen-demo-v2-poster.jpg"
           aria-label="Numen demo video"
-          className="aspect-video w-full bg-ink-950"
-        />
+          className="aspect-[16/10] w-full bg-ink-950"
+        >
+          <source src="/videos/numen-demo-v2.mp4" type="video/mp4" />
+          <track kind="captions" src="/videos/numen-demo-v2.vtt" srcLang="en" label="English" default />
+        </video>
       </div>
     </section>
   );
