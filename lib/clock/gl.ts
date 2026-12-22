@@ -4,6 +4,7 @@
  * nothing. Returns null where WebGL2 is missing; the drawn face stays up then.
  */
 import { RADII, uprightTurn, type Point } from "./geometry";
+import { nextDetail, SAMPLE } from "./pace";
 import { BOSS_FS, BOSS_VS, FACE_FS, FACE_VS, METAL_FS, METAL_VS, THREAD_FS, THREAD_VS } from "./shaders";
 import type { ClockState, Thread } from "./state";
 
@@ -190,7 +191,11 @@ interface Wire {
   leaving: boolean;
 }
 
+/** Learned once and kept from page to page: how finely this device can draw. 0 leaves it to the drawn clock. */
+let detail = 1;
+
 export function createLitClock(canvas: HTMLCanvasElement, options: LitClockOptions): LitClock | null {
+  if (!detail) return null;
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
   if (!context) return null;
   const gl = context;
@@ -385,6 +390,7 @@ export function createLitClock(canvas: HTMLCanvasElement, options: LitClockOptio
       }
     });
     current.slice(threads.length).forEach((w) => (w.leaving = true));
+    tracing?.onEnd();
     tracing = null;
   }
 
@@ -605,12 +611,23 @@ export function createLitClock(canvas: HTMLCanvasElement, options: LitClockOptio
     gl.bindVertexArray(null);
   }
 
+  const gaps: number[] = [];
   function tick(now: number) {
     frame = 0;
     if (dead) return;
     // A long gap (a hidden tab, a slow frame) must not fling the springs.
-    const dt = Math.min(0.034, last ? (now - last) / 1000 : 0.016);
+    const gap = last ? now - last : 0;
+    const dt = Math.min(0.034, gap ? gap / 1000 : 0.016);
     last = now;
+    if (gap && gaps.push(gap) === SAMPLE) {
+      const next = nextDetail(gaps, detail);
+      gaps.length = 0;
+      if (next !== detail) {
+        detail = next;
+        if (!detail) return options.onLost();
+        fit();
+      }
+    }
     restless = advance(dt);
     // Springs are stepped twice per frame so a stiff one stays stable at 30 fps.
     draw();
@@ -625,14 +642,15 @@ export function createLitClock(canvas: HTMLCanvasElement, options: LitClockOptio
     if (!frame && visible && !dead) frame = requestAnimationFrame(tick);
   }
 
-  const size = new ResizeObserver(() => {
+  function fit() {
     const scale = Math.min(devicePixelRatio || 1, 2);
-    const side = Math.min(1900, Math.round(canvas.clientWidth * scale));
+    const side = Math.round(Math.min(1900, canvas.clientWidth * scale) * detail);
     if (side && side !== canvas.width) {
       canvas.width = canvas.height = side;
       wake();
     }
-  });
+  }
+  const size = new ResizeObserver(fit);
   size.observe(canvas);
   const sight = new IntersectionObserver(([entry]) => {
     visible = entry?.isIntersecting ?? true;
@@ -669,11 +687,19 @@ export function createLitClock(canvas: HTMLCanvasElement, options: LitClockOptio
     },
     destroy() {
       dead = true;
+      tracing?.onEnd();
       cancelAnimationFrame(frame);
       size.disconnect();
       sight.disconnect();
       canvas.removeEventListener("webglcontextlost", lost);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      // Letting go waits for every frame still queued, which freezes a slow device: do it once they are through.
+      const through = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      const letGo = () => {
+        if (through && !gl.isContextLost() && gl.getSyncParameter(through, gl.SYNC_STATUS) !== gl.SIGNALED) setTimeout(letGo, 250);
+        else gl.getExtension("WEBGL_lose_context")?.loseContext();
+      };
+      setTimeout(letGo, 250);
     },
   };
 }

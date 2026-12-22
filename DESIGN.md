@@ -158,7 +158,7 @@ The circle and the square corner. The page is flat: no cards, no shadows, no blu
 `lib/clock/state.ts` turns a result into a `ClockState`. Two faces render it:
 
 1. **`ClockFace`**, a flat SVG rendered on the server. It is there from the first paint and stays if the lit one can't run.
-2. **`lib/clock/gl.ts`**, a lit clock in WebGL2 with no library. It loads once the clock is on screen and the page is idle, takes the SVG's place on its first frame, stops drawing when nothing moves, and steps down in detail if a device struggles.
+2. **`lib/clock/gl.ts`**, a lit clock in WebGL2 with no library. It loads once the clock is on screen and the page is idle, takes the SVG's place on its first frame and stops drawing when nothing moves. If frames run long it draws less finely, and if that is not enough it leaves the page to the SVG (`pace.ts`): the clock never holds up the calculator.
 
 Add to `ClockState` first, then to both faces. Its label says in words everything the picture shows.
 
