@@ -24,11 +24,11 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="mt-28 border-t-[3px] border-double hairline-strong">
-      <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div className="space-y-4">
+    <footer className="mt-32 bg-night-950 lg:mt-48">
+      <div className="container-page grid gap-x-14 gap-y-12 py-16 md:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+        <div>
           <Wordmark />
-          <p className="max-w-xs text-base text-bone-300">
+          <p className="mt-4 max-w-xs text-bone-300">
             An esoteric numerology suite. Pythagorean and Chaldean charts,
             cycles and correspondences, computed entirely in your browser.
           </p>
@@ -36,11 +36,11 @@ export function Footer() {
 
         {COLUMNS.map((col) => (
           <div key={col.heading}>
-            <h2 className="label mb-3 font-sans">{col.heading}</h2>
-            <ul className="space-y-2 text-base">
+            <h2 className="font-sans text-lg font-semibold leading-snug">{col.heading}</h2>
+            <ul className="mt-2">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-bone-200 transition-colors hover:text-gold-200">
+                  <Link href={l.href} className="inline-block py-1 text-bone-200 transition-colors hover:text-gold-200">
                     {l.label}
                   </Link>
                 </li>
@@ -50,22 +50,20 @@ export function Footer() {
         ))}
 
         <div>
-          <h2 className="label mb-3 font-sans">The fine print</h2>
-          <p className="text-base text-bone-300">
+          <h2 className="font-sans text-lg font-semibold leading-snug">The fine print</h2>
+          <p className="mt-3 text-bone-300">
             Numerology is offered for reflection, inspiration and entertainment.
             Trust your own intuition above all.
           </p>
         </div>
       </div>
 
-      <div className="border-t hairline">
-        <div className="container-page flex flex-col gap-2 py-5 text-base text-bone-400 sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} Numen</span>
-          <span>Every calculation runs on your device. Your name and birth date are never sent.</span>
-          <a href="https://lscaturchio.xyz" className="transition-colors hover:text-gold-200">
-            Built by Lorenzo Scaturchio
-          </a>
-        </div>
+      <div className="container-page flex flex-col gap-2 pb-10 text-base text-bone-300 lg:flex-row lg:items-center lg:justify-between">
+        <span>© {new Date().getFullYear()} Numen</span>
+        <span>Every calculation runs on your device. Your name and birth date are never sent.</span>
+        <a href="https://lscaturchio.xyz" className="transition-colors hover:text-gold-200">
+          Built by Lorenzo Scaturchio
+        </a>
       </div>
     </footer>
   );

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { Menu, X } from "lucide-react";
 import clsx from "clsx";
 
@@ -17,7 +17,7 @@ const NAV_LINKS = [
 
 export function Wordmark({ onClick }: { onClick?: () => void }) {
   return (
-    <Link href="/" className="font-display text-[2rem] font-bold leading-none text-bone-50" onClick={onClick}>
+    <Link href="/" className="font-display text-[2.5rem] font-bold leading-none text-bone-50" onClick={onClick}>
       Numen
     </Link>
   );
@@ -32,12 +32,19 @@ export function Navbar() {
   const open = openedAt === pathname;
   const setOpen = (next: boolean) => setOpenedAt(next ? pathname : null);
 
+  const toggle = useRef<HTMLButtonElement>(null);
+  function onKeyDown(e: KeyboardEvent) {
+    if (e.key !== "Escape" || !open) return;
+    setOpen(false);
+    toggle.current?.focus();
+  }
+
   return (
-    <header className="sticky top-0 z-50 border-b hairline bg-ink-950">
-      <nav className="container-page flex h-16 items-center justify-between gap-6">
+    <header onKeyDown={onKeyDown} className="ground-day bg-transparent! absolute inset-x-0 top-0 z-50">
+      <nav className="container-page flex h-16 lg:h-20 items-center justify-between gap-6">
         <Wordmark />
 
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden items-center gap-7 lg:flex">
           {NAV_LINKS.map((link) => {
             const active = pathname.startsWith(link.href);
             return (
@@ -46,9 +53,9 @@ export function Navbar() {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={clsx(
-                  "border-b py-1 transition-colors",
+                  "border-b-2 py-1 transition-colors",
                   active
-                    ? "border-gold-300 text-gold-200"
+                    ? "border-gold-300 text-bone-50"
                     : "border-transparent text-bone-200 hover:text-gold-200",
                 )}
               >
@@ -59,19 +66,20 @@ export function Navbar() {
         </div>
 
         <button
+          ref={toggle}
           type="button"
-          className="flex h-11 w-11 items-center justify-center rounded-full border hairline-strong text-bone-100 md:hidden"
+          className="-mr-2.5 flex h-11 w-11 items-center justify-center text-bone-50 lg:hidden"
           onClick={() => setOpen(!open)}
           aria-label="Toggle menu"
           aria-expanded={open}
         >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </nav>
 
       {open && (
-        <div className="border-t hairline bg-ink-950 md:hidden">
-          <div className="container-page divide-y divide-(--iron) py-1">
+        <div className="absolute inset-x-0 bg-day-900 lg:hidden">
+          <div className="container-page py-3">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
@@ -79,7 +87,7 @@ export function Navbar() {
                 onClick={() => setOpen(false)}
                 aria-current={pathname.startsWith(link.href) ? "page" : undefined}
                 className={clsx(
-                  "block py-3.5 text-lg",
+                  "block py-2.5 text-2xl",
                   pathname.startsWith(link.href) ? "text-gold-200" : "text-bone-100",
                 )}
               >

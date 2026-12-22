@@ -1,8 +1,10 @@
 "use client";
 
+import clsx from "clsx";
+import Link from "next/link";
 import type { CompatibilityResult } from "@/lib/numerology";
-import { NumberOrb } from "@/components/ui/NumberOrb";
-import { Chip } from "@/components/ui/Chip";
+import { starFigure } from "@/lib/clock/geometry";
+import { Figure } from "@/components/clock/Figure";
 import { SectionRow } from "@/components/ui/SectionHeading";
 import { compatibilityProfiles, lifePathMeanings, pick } from "@/lib/content";
 
@@ -19,107 +21,83 @@ export interface Outcome {
  */
 export function CompatibilityReport({ outcome }: { outcome: Outcome }) {
   const { result, aLabel, bLabel } = outcome;
-  const aProfile = pick(compatibilityProfiles, result.a);
-  const bProfile = pick(compatibilityProfiles, result.b);
+  const people = [
+    { path: result.a, label: aLabel, tone: "leaf" as const },
+    { path: result.b, label: bLabel, tone: "ember" as const },
+  ];
 
   return (
-    <div className="mt-16 space-y-10">
-      <div className="frame-raised p-6 sm:p-10">
-        <div className="grid gap-8 md:grid-cols-[auto_1fr] md:items-center">
-          <div className="flex items-center gap-4">
-            <div className="text-center">
-              <NumberOrb value={result.a} size="lg" isMaster={isMaster(result.a)} />
-              <p className="label mt-2 max-w-20 truncate">{aLabel}</p>
-            </div>
-            <span aria-hidden="true" className="font-figures text-bone-500">×</span>
-            <div className="text-center">
-              <NumberOrb value={result.b} size="lg" isMaster={isMaster(result.b)} />
-              <p className="label mt-2 max-w-20 truncate">{bLabel}</p>
-            </div>
-          </div>
-
+    <div className="container-page grid gap-24 pt-12 lg:gap-36">
+      <section>
+        <div className="flex flex-wrap items-end gap-x-12 gap-y-8">
+          <p className="numeral numeral-huge">
+            {result.score}
+            <span className="text-[0.3em] text-day-400">%</span>
+          </p>
           <div>
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <h2 className="text-3xl sm:text-4xl">{result.headline}</h2>
-                <span className="label-accent">Harmony</span>
-              </div>
-              <span className="font-figures text-4xl text-gold-200 tabular sm:text-5xl">
-                {result.score}
-                <span className="text-xl text-bone-500">%</span>
-              </span>
-            </div>
-            <div className="meter mt-5">
-              <span style={{ transform: `scaleX(${result.score / 100})` }} />
-            </div>
-            <div className="mt-2 flex justify-between font-figures text-base text-bone-500">
-              <span>0</span>
-              <span>50</span>
-              <span>100</span>
-            </div>
+            <p className="label">Harmony between {aLabel} and {bLabel}</p>
+            <h2>{result.headline}</h2>
           </div>
         </div>
-      </div>
+        <div className="meter mt-12" aria-hidden="true">
+          <span style={{ transform: `scaleX(${result.score / 100})` }} />
+        </div>
+        <div className="mt-2 flex justify-between text-bone-300" aria-hidden="true">
+          <span>0</span>
+          <span>50</span>
+          <span>100</span>
+        </div>
+      </section>
 
-      <section className="space-y-6">
+      <section>
         <SectionRow title="Each life path" />
-        <div className="divided md:grid-cols-2">
-          {[
-            { lp: result.a, label: aLabel, profile: aProfile },
-            { lp: result.b, label: bLabel, profile: bProfile },
-          ].map(({ lp, label, profile }, i) => (
-            <div key={`${label}-${i}`} className="p-6">
-              <div className="flex items-center gap-4">
-                <NumberOrb value={lp} size="sm" isMaster={isMaster(lp)} />
-                <div className="min-w-0">
-                  <span className="label block truncate">{label} · Life Path {lp}</span>
-                  <h3 className="text-lg">{pick(lifePathMeanings, lp)?.title}</h3>
+        <div className="mt-12 grid gap-x-16 gap-y-20 md:grid-cols-2">
+          {people.map(({ path, label, tone }, i) => {
+            const profile = pick(compatibilityProfiles, path);
+            return (
+              <div key={`${label}-${i}`}>
+                <div className="flex items-end gap-6">
+                  <Figure threads={[{ points: starFigure(path), tone }]} className="w-32 shrink-0 sm:w-40" />
+                  <div className="min-w-0">
+                    <span className={clsx("numeral block text-8xl", tone === "ember" && "text-ember-300")}>{path}</span>
+                    <p className="label mt-3 truncate">{label}</p>
+                  </div>
                 </div>
+                <h3 className="mt-5 text-2xl lg:text-3xl">{pick(lifePathMeanings, path)?.title}</h3>
+                {profile?.summary && <p className="mt-3 text-bone-200">{profile.summary}</p>}
+                {profile && (
+                  <dl className="mt-6 grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-2">
+                    <MatchRow label="Best" items={profile.bestMatches} strong />
+                    <MatchRow label="Good" items={profile.goodMatches} />
+                    <MatchRow label="Growth" items={profile.challengingMatches} />
+                  </dl>
+                )}
+                {profile?.advice && (
+                  <p className="mt-6">
+                    <strong className="font-semibold text-gold-200">Advice.</strong> {profile.advice}
+                  </p>
+                )}
               </div>
-              {profile?.summary && <p className="mt-4 text-base text-bone-300">{profile.summary}</p>}
-              {profile && (
-                <div className="mt-5 space-y-2.5">
-                  <MatchRow label="Best" tone="gold" items={profile.bestMatches} />
-                  <MatchRow label="Good" tone="plain" items={profile.goodMatches} />
-                  <MatchRow label="Growth" tone="muted" items={profile.challengingMatches} />
-                </div>
-              )}
-              {profile?.advice && (
-                <p className="mt-5 border-t hairline pt-4 text-base text-bone-100">
-                  <span className="text-gold-200">Advice · </span>
-                  {profile.advice}
-                </p>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>
   );
 }
 
-function MatchRow({
-  label,
-  items,
-  tone,
-}: {
-  label: string;
-  items?: string[];
-  tone: "gold" | "plain" | "muted";
-}) {
+function MatchRow({ label, items, strong }: { label: string; items?: string[]; strong?: boolean }) {
   if (!items?.length) return null;
   return (
-    <div className="flex items-center gap-3">
-      <span className="label w-14 shrink-0">{label}</span>
-      <div className="flex flex-wrap gap-1.5">
+    <>
+      <dt className="text-bone-300">{label}</dt>
+      <dd className="flex flex-wrap gap-x-5">
         {items.map((n) => (
-          <Chip key={n} tone={tone}>{n}</Chip>
+          <Link key={n} href={`/numbers/${n}`} className={clsx("numeral py-1 text-3xl hover:text-gold-200", strong && "text-gold-200")}>
+            {n}
+          </Link>
         ))}
-      </div>
-    </div>
+      </dd>
+    </>
   );
-}
-
-function isMaster(n: number) {
-  return n === 11 || n === 22 || n === 33;
 }

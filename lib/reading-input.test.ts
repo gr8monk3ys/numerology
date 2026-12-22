@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carriedReadingInput, carryReadingInput, castReading, clearCarriedReadingInput } from "./reading-input";
+import { ageOn, carriedReadingInput, carryReadingInput, castReading, clearCarriedReadingInput } from "./reading-input";
 
 describe("castReading", () => {
   it("builds a reading from a name and an ISO birth date", () => {
@@ -25,5 +25,14 @@ describe("castReading", () => {
     expect(carriedReadingInput()).toEqual({ fullName: "Ada Byron", birthDate: "1990-12-10" });
     clearCarriedReadingInput();
     expect(carriedReadingInput()).toBeNull();
+  });
+});
+
+describe("ageOn", () => {
+  const birth = { year: 1990, month: 5, day: 15 };
+  it("counts a year only from the birthday itself", () => {
+    expect(ageOn(birth, { year: 2026, month: 5, day: 14 })).toBe(35);
+    expect(ageOn(birth, { year: 2026, month: 5, day: 15 })).toBe(36);
+    expect(ageOn(birth, { year: 2026, month: 12, day: 1 })).toBe(36);
   });
 });

@@ -1,4 +1,4 @@
-import { buildReading, type Reading } from "@/lib/numerology";
+import { buildReading, type BirthDate, type Reading } from "@/lib/numerology";
 
 export type ReadingField = "fullName" | "birthDate";
 
@@ -33,14 +33,13 @@ export function castReading(fullName: string, birthDate: string, yAsVowel = fals
       message: `Please enter a birth year between ${MIN_BIRTH_YEAR} and ${MAX_BIRTH_YEAR}.`,
     };
   }
-  const now = new Date();
   return {
     ok: true,
     reading: buildReading({
       fullName: cleanName,
       birth: { year, month, day },
       yAsVowel,
-      today: { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() },
+      today: calendarDate(),
     }),
   };
 }
@@ -67,4 +66,14 @@ export function clearCarriedReadingInput(): void {
 function isRealDate(year: number, month: number, day: number): boolean {
   const parsed = new Date(Date.UTC(year, month - 1, day));
   return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
+}
+
+/** Whole years lived by `today`. */
+export function ageOn(birth: BirthDate, today: BirthDate): number {
+  const hadBirthday = today.month > birth.month || (today.month === birth.month && today.day >= birth.day);
+  return today.year - birth.year - (hadBirthday ? 0 : 1);
+}
+
+export function calendarDate(date = new Date()): BirthDate {
+  return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
 }

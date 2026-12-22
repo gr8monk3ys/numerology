@@ -6,12 +6,16 @@ import { ADSENSE_PUBLISHER_ID } from "@/lib/adsense";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
+// The stand-ins while the two fonts load are sized in globals.css: next/font's own came out a tenth
+// too narrow for this copy, so a line could wrap late and push the clock down.
 // Blackletter for the wordmark, the two top heading levels and every numeral.
 const fraktur = UnifrakturCook({
   subsets: ["latin"],
   weight: "700",
   variable: "--font-fraktur",
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Numen Display Fallback"],
 });
 
 // A text face cut from the same pen as the blackletter, for everything read.
@@ -20,6 +24,8 @@ const texturina = Texturina({
   axes: ["opsz"],
   variable: "--font-texturina",
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Numen Text Fallback", "Numen Text Fallback Android"],
 });
 
 export const metadata: Metadata = {
@@ -42,16 +48,16 @@ export const metadata: Metadata = {
     "numerology calculator",
   ],
   // Each page sets its own title, description, canonical address and preview card (lib/seo.ts); these are what
-  // a page that forgets (the 404) falls back to. The preview image is app/opengraph-image.tsx.
+  // a page that forgets (the 404) falls back to. The preview image is app/opengraph-image.jpg.
   openGraph: { siteName: "Numen", type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
   // Lets AdSense verify the site without waiting for its script to load.
   other: { "google-adsense-account": ADSENSE_PUBLISHER_ID },
 };
 
-// The browser chrome matches the page: the ink-950 night ground.
+// The browser chrome matches the page: the day ground every page opens on.
 export const viewport: Viewport = {
-  themeColor: "#0a0911",
+  themeColor: "#1d2f9c",
   colorScheme: "dark",
 };
 

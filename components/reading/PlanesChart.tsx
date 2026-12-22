@@ -1,5 +1,6 @@
 import type { PlanesResult, Plane } from "@/lib/numerology";
 import type { PlanesContent } from "@/lib/content";
+import { Chip } from "@/components/ui/Chip";
 
 /**
  * Planes of Expression distribution — a single-series magnitude chart.
@@ -19,11 +20,9 @@ export function PlanesChart({
   const max = Math.max(1, ...ORDER.map((p) => result[p]));
 
   return (
-    <div className="frame">
-      <p className="border-b hairline p-5 text-base leading-relaxed text-bone-300 sm:p-6">
-        {content._intro}
-      </p>
-      <div className="space-y-5 p-5 sm:p-6">
+    <div>
+      <p className="text-lg text-bone-200">{content._intro}</p>
+      <div className="mt-10 space-y-6">
         {ORDER.map((plane) => {
           const count = result[plane];
           const pct = result.percentages[plane];
@@ -31,30 +30,29 @@ export function PlanesChart({
           const isDominant = plane === result.dominant && count > 0;
           return (
             <div key={plane}>
-              <div className="mb-2 flex items-baseline justify-between">
-                <span className="flex items-center gap-2 text-base text-bone-50">
+              <div className="mb-1.5 flex items-baseline justify-between gap-4">
+                <span className="flex items-baseline gap-4 text-xl font-semibold text-bone-50">
                   {content[plane].title}
-                  {isDominant && <span className="tag tag-accent">Dominant</span>}
+                  {isDominant && <Chip tone="gold">Dominant</Chip>}
                 </span>
-                <span className="font-figures text-sm text-bone-300 tabular">
-                  {count} <span className="text-bone-500">· {pct}%</span>
+                <span className="tabular text-bone-200">
+                  {count} {count === 1 ? "letter" : "letters"}, {pct}%
                 </span>
               </div>
               <div className="meter">
                 <span
                   style={{
                     transform: `scaleX(${Math.max(width, count > 0 ? 3 : 0) / 100})`,
-                    backgroundColor: isDominant ? "var(--color-gold-300)" : "var(--color-gold-600)",
+                    backgroundColor: isDominant ? "var(--color-gold-300)" : "var(--color-day-500)",
                   }}
-                  title={`${content[plane].title}: ${count} letters (${pct}%)`}
                 />
               </div>
             </div>
           );
         })}
       </div>
-      <p className="border-t hairline p-5 text-base text-bone-300 sm:p-6">
-        <span className="text-gold-200">{content[result.dominant].title} plane · </span>
+      <p className="mt-8">
+        <strong className="font-semibold text-gold-200">{content[result.dominant].title} plane.</strong>{" "}
         {content[result.dominant].meaning}
       </p>
     </div>
