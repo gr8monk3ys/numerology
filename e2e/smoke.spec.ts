@@ -193,4 +193,38 @@ test.describe("before the script arrives", () => {
       expect(sent.filter((s) => /hancock|1990|1988/i.test(s))).toEqual([]);
     });
   }
+
+  // Editing one field renders the form again, which must not wipe what the others held.
+  for (const { path, early, later } of [
+    { path: "/", early: { fullName: "Ada Byron" }, later: "birthDate" },
+    { path: "/", early: { birthDate: "1990-05-15" }, later: "fullName" },
+    { path: "/reading", early: { fullName: "Ada Byron" }, later: "birthDate" },
+    { path: "/reading", early: { birthDate: "1990-05-15" }, later: "fullName" },
+    { path: "/compatibility", early: { "a-date": "1990-05-15", "a-name": "Ada", "b-name": "Tom" }, later: "b-date" },
+    { path: "/compatibility", early: { "a-date": "1990-05-15", "b-date": "1988-11-28" }, later: "a-name" },
+  ]) {
+    test(`${path} keeps the early ${Object.keys(early).join(", ")} when ${later} is edited`, async ({ page }) => {
+      const arrive = await arriving(page, path);
+      for (const [field, value] of Object.entries(early)) await page.locator(`[name="${field}"]`).fill(value);
+      arrive();
+      await expect(page.locator("main form button[type=submit]")).toBeEnabled();
+      await page.locator(`[name="${later}"]`).fill(/date/i.test(later) ? "1988-11-28" : "Tom");
+      await page.waitForTimeout(200);
+      for (const [field, value] of Object.entries(early)) await expect(page.locator(`[name="${field}"]`)).toHaveValue(value);
+    });
+  }
+
+  test("a ticked Y and a word on the Method page count too", async ({ page }) => {
+    let arrive = await arriving(page, "/reading");
+    await page.getByLabel(/Treat Y as a vowel/).check();
+    arrive();
+    await expect(page.getByRole("button", { name: "Cast reading" })).toBeEnabled();
+    await page.getByLabel("Full birth name").fill("Mary");
+    await expect(page.getByLabel(/Treat Y as a vowel/)).toBeChecked();
+
+    arrive = await arriving(page, "/about");
+    await page.getByLabel("Try any word").fill("Ada");
+    arrive();
+    await expect(page.locator(".working").first()).toContainText("ADA");
+  });
 });

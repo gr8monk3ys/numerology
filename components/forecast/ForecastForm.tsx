@@ -1,14 +1,15 @@
 "use client";
 
-import { useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import { ArrowRight } from "lucide-react";
 import { personalCycles, pinnacles, challenges } from "@/lib/numerology";
 import { yearClock } from "@/lib/clock/state";
-import { ageOn, calendarDate, MAX_BIRTH_YEAR, MIN_BIRTH_YEAR, readBirthDate, typedIn } from "@/lib/reading-input";
+import { ageOn, calendarDate, MAX_BIRTH_YEAR, MIN_BIRTH_YEAR, readBirthDate } from "@/lib/reading-input";
 import { Stage } from "@/components/clock/Stage";
 import { revealResult } from "@/components/ui/scroll";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { useTyped } from "@/components/ui/useTyped";
 import type { ForecastState } from "@/components/forecast/ForecastResults";
 
 // Results (and the meaning datasets they need) load on demand, starting as
@@ -23,11 +24,10 @@ const EXAMPLE = { month: 12, day: 10 };
 const noChange = () => () => {};
 
 export function ForecastForm({ builtYear }: { builtYear: number }) {
-  const [birthDate, setBirthDate] = useState("");
+  const [birthDate, setBirthDate, dateRef] = useTyped();
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<ForecastState | null>(null);
   const [turn, setTurn] = useState(0);
-  const dateRef = useRef<HTMLInputElement>(null);
   // The page is built ahead of time: it is served with that year, then takes the visitor's.
   const year = useSyncExternalStore(noChange, () => new Date().getFullYear(), () => builtYear);
 
@@ -36,12 +36,10 @@ export function ForecastForm({ builtYear }: { builtYear: number }) {
     [state, year],
   );
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const typed = typedIn(e.currentTarget)("birthDate");
-    setBirthDate(typed);
     setError(null);
-    const date = readBirthDate(typed);
+    const date = readBirthDate(birthDate);
     if (!date.ok) {
       setError(date.message);
       dateRef.current?.focus();

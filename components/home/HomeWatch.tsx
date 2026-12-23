@@ -6,12 +6,13 @@ import { ArrowRight } from "lucide-react";
 import clsx from "clsx";
 import type { Reading } from "@/lib/numerology";
 import { coreRings, nameClock, readingClock } from "@/lib/clock/state";
-import { castReading, carryReadingInput, MAX_BIRTH_YEAR, MIN_BIRTH_YEAR, typedIn, type ReadingField } from "@/lib/reading-input";
+import { castReading, carryReadingInput, MAX_BIRTH_YEAR, MIN_BIRTH_YEAR, type ReadingField } from "@/lib/reading-input";
 import { Clock, type ClockHandle } from "@/components/clock/Clock";
 import { HearFigure } from "@/components/clock/HearFigure";
 import { Chip } from "@/components/ui/Chip";
 import { revealResult } from "@/components/ui/scroll";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { useTyped } from "@/components/ui/useTyped";
 
 /** The ring whose figure is the whole name. */
 const EXPRESSION = 1;
@@ -21,25 +22,22 @@ const EXPRESSION = 1;
  * by the form, and stays in view while the six numbers and their sums pass it.
  */
 export function HomeWatch({ sample }: { sample: Reading }) {
-  const [fullName, setFullName] = useState("");
-  const [birthDate, setBirthDate] = useState("");
-  const [typing, setTyping] = useState(false);
+  const [fullName, setFullName, fullNameRef] = useTyped();
+  const [birthDate, setBirthDate, birthDateRef] = useTyped();
+  const [typing, setTyping] = useState(true);
   // The visitor's own reading, with the inputs it was cast from.
   const [own, setOwn] = useState<{ reading: Reading; fullName: string; birthDate: string } | null>(null);
   const [active, setActive] = useState(EXPRESSION);
   const [turn, setTurn] = useState(0);
   const [error, setError] = useState<{ field: ReadingField; message: string } | null>(null);
-  const fullNameRef = useRef<HTMLInputElement>(null);
-  const birthDateRef = useRef<HTMLInputElement>(null);
   const clock = useRef<ClockHandle>(null);
   const sums = useRef<HTMLOListElement>(null);
 
   const reading = own?.reading ?? sample;
   const rings = useMemo(() => coreRings(reading), [reading]);
-  const state = useMemo(
-    () => (typing && /[a-z]/i.test(fullName.normalize("NFD")) ? nameClock(fullName) : readingClock(rings, active)),
-    [typing, fullName, rings, active],
-  );
+  // The clock follows the name field while it has letters, until a number is picked or set.
+  const tracing = typing && /[a-z]/i.test(fullName.normalize("NFD"));
+  const state = useMemo(() => (tracing ? nameClock(fullName) : readingClock(rings, active)), [tracing, fullName, rings, active]);
   const whose = reading.name.all.map((w) => w.charAt(0) + w.slice(1).toLowerCase()).join(" ");
 
   // The number nearest the middle of the screen is the one the clock reads.
@@ -59,13 +57,9 @@ export function HomeWatch({ sample }: { sample: Reading }) {
     return () => watcher.disconnect();
   }, []);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const typed = typedIn(e.currentTarget);
-    const [name, date] = [typed("fullName"), typed("birthDate")];
-    setFullName(name);
-    setBirthDate(date);
-    const result = castReading(name, date);
+    const result = castReading(fullName, birthDate);
     if (!result.ok) {
       setError({ field: result.field, message: result.message });
       (result.field === "fullName" ? fullNameRef : birthDateRef).current?.focus();
@@ -73,7 +67,7 @@ export function HomeWatch({ sample }: { sample: Reading }) {
     }
     setError(null);
     setTyping(false);
-    setOwn({ reading: result.reading, fullName: name, birthDate: date });
+    setOwn({ reading: result.reading, fullName, birthDate });
     setActive(EXPRESSION);
     setTurn((t) => t + 1);
     revealResult("six-numbers", "nearest");
@@ -154,7 +148,7 @@ export function HomeWatch({ sample }: { sample: Reading }) {
                     key={r.label}
                     type="button"
                     className="six"
-                    aria-pressed={!typing && i === active}
+                    aria-pressed={!tracing && i === active}
                     onClick={() => {
                       setTyping(false);
                       setActive(i);
@@ -168,7 +162,7 @@ export function HomeWatch({ sample }: { sample: Reading }) {
             </div>
             <div className="mt-3">
               <HearFigure clock={clock} points={state.threads[0]?.points ?? []}>
-                Hear {typing ? "this name" : rings[active]?.struckFrom}
+                Hear {tracing ? "this name" : rings[active]?.struckFrom}
               </HearFigure>
             </div>
           </div>
@@ -177,7 +171,7 @@ export function HomeWatch({ sample }: { sample: Reading }) {
           <h2 className="mt-16 lg:mt-0">Six numbers, six rings</h2>
           <ol ref={sums} className="sums">
             {rings.map((r, i) => (
-              <li key={r.label} data-active={!typing && i === active}>
+              <li key={r.label} data-active={!tracing && i === active}>
                 <span className={clsx("sums-value", (r.insight.isMaster || r.insight.karmicDebt) && "text-ember-300")} aria-hidden="true">{r.insight.value}</span>
                 <div className="min-w-0">
                   <h3 className="text-2xl lg:text-3xl">

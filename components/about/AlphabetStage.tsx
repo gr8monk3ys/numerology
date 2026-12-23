@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { classifyLetters, normalizeName, toInsight, type NumerologySystem } from "@/lib/numerology";
 import { alphabetClock } from "@/lib/clock/state";
 import { Stage } from "@/components/clock/Stage";
+import { useTyped } from "@/components/ui/useTyped";
 
 const SYSTEMS: { key: NumerologySystem; label: string }[] = [
   { key: "pythagorean", label: "Pythagorean" },
@@ -15,7 +16,7 @@ const EXAMPLE = "Numen";
 /** The method on one dial: any word, in either alphabet, with its sum written out. */
 export function AlphabetStage() {
   const [system, setSystem] = useState<NumerologySystem>("pythagorean");
-  const [typed, setTyped] = useState("");
+  const [typed, setTyped, typedRef] = useTyped();
   const word = normalizeName(typed) ? typed : EXAMPLE;
   const clock = useMemo(() => alphabetClock(system, word), [system, word]);
   const letters = classifyLetters(normalizeName(word), system);
@@ -29,6 +30,7 @@ export function AlphabetStage() {
     >
       <label htmlFor="any-word" className="field-label">Try any word</label>
       <input
+        ref={typedRef}
         id="any-word"
         type="text"
         value={typed}

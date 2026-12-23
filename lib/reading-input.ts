@@ -41,18 +41,6 @@ export function castReading(fullName: string, birthDate: string, yAsVowel = fals
   };
 }
 
-/**
- * What a form's fields hold at the moment it is submitted. Something typed
- * before the page's script arrived is in the field but not in React's state.
- */
-export function typedIn(form: HTMLFormElement): (field: string) => string {
-  const data = new FormData(form);
-  return (field) => {
-    const value = data.get(field);
-    return typeof value === "string" ? value : "";
-  };
-}
-
 // The home dial hands its inputs to /reading in memory only: a client-side
 // navigation keeps the module alive, and nothing is written to the URL or to
 // storage, so a name and birth date never leave the page's own JavaScript.

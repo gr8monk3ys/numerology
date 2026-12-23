@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import type { Reading } from "@/lib/numerology";
 import {
   castReading,
-  typedIn,
   carriedReadingInput,
   clearCarriedReadingInput,
   type ReadingField,
@@ -15,6 +14,7 @@ import { coreRings, nameClock, readingClock } from "@/lib/clock/state";
 import { Stage } from "@/components/clock/Stage";
 import { revealResult } from "@/components/ui/scroll";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { useTicked, useTyped } from "@/components/ui/useTyped";
 
 // The results pull in every meaning, tarot and zodiac dataset. They are only
 // needed once a reading is cast, so they load then — and start loading as soon
@@ -32,9 +32,9 @@ const RESULTS = "reading-results";
 
 export function ReadingForm() {
   // A reading set on the home dial arrives here already filled in and cast.
-  const [fullName, setFullName] = useState(() => carriedReadingInput()?.fullName ?? "");
-  const [birthDate, setBirthDate] = useState(() => carriedReadingInput()?.birthDate ?? "");
-  const [yAsVowel, setYAsVowel] = useState(false);
+  const [fullName, setFullName, fullNameRef] = useTyped(carriedReadingInput()?.fullName);
+  const [birthDate, setBirthDate, birthDateRef] = useTyped(carriedReadingInput()?.birthDate);
+  const [yAsVowel, setYAsVowel, yAsVowelRef] = useTicked();
   const [reading, setReading] = useState<Reading | null>(() => {
     const carried = carriedReadingInput();
     const result = carried && castReading(carried.fullName, carried.birthDate);
@@ -49,8 +49,6 @@ export function ReadingForm() {
   const [turn, setTurn] = useState(0);
   const [typing, setTyping] = useState(false);
   const [error, setError] = useState<{ field: Field; message: string } | null>(null);
-  const fullNameRef = useRef<HTMLInputElement>(null);
-  const birthDateRef = useRef<HTMLInputElement>(null);
 
   // Errors sit beside the field they are about, and focus moves to it.
   function fail(field: Field, message: string) {
@@ -58,17 +56,11 @@ export function ReadingForm() {
     (field === "fullName" ? fullNameRef : birthDateRef).current?.focus();
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const typed = typedIn(e.currentTarget);
-    const [name, date] = [typed("fullName"), typed("birthDate")];
-    setFullName(name);
-    setBirthDate(date);
-    const yCounts = typed("yAsVowel") !== "";
-    setYAsVowel(yCounts);
     setError(null);
 
-    const result = castReading(name, date, yCounts);
+    const result = castReading(fullName, birthDate, yAsVowel);
     if (!result.ok) {
       fail(result.field, result.message);
       return;
@@ -165,6 +157,7 @@ export function ReadingForm() {
 
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-bone-200">
             <input
+              ref={yAsVowelRef}
               type="checkbox"
               name="yAsVowel"
               checked={yAsVowel}
