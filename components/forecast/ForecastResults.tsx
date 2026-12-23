@@ -1,10 +1,10 @@
 "use client";
 
 import type { BirthDate, PersonalCycles, CyclePeriod } from "@/lib/numerology";
-import { NumberOrb } from "@/components/ui/NumberOrb";
-import { Chip } from "@/components/ui/Chip";
+import { Words } from "@/components/ui/Chip";
 import { SectionRow } from "@/components/ui/SectionHeading";
-import { CycleList } from "@/components/reading/CycleList";
+import { Seasons } from "@/components/reading/Seasons";
+import { PersonalNow } from "@/components/forecast/PersonalNow";
 import {
   personalYearMeanings,
   pinnacleMeanings,
@@ -18,10 +18,9 @@ export interface ForecastState {
   pinnacles: CyclePeriod[];
   challenges: CyclePeriod[];
   age: number;
+  /** The calendar year the forecast was made in. */
+  year: number;
 }
-
-const inRange = (age: number, p: CyclePeriod) =>
-  age >= p.startAge && (p.endAge === null || age <= p.endAge);
 
 /**
  * The forecast once computed. Split from the form and loaded on demand, since
@@ -31,67 +30,33 @@ export function ForecastResults({ state }: { state: ForecastState }) {
   const py = pick(personalYearMeanings, state.personal.year.value);
 
   return (
-    <div className="mt-16 space-y-16">
-      <section className="space-y-6">
+    <div className="container-page grid gap-24 pt-12 lg:gap-36">
+      <section>
         <SectionRow title="Personal cycles" meta={`Age ${state.age}`} />
-        <div className="divided sm:grid-cols-3">
-          {[
-            { label: "Personal year", ins: state.personal.year },
-            { label: "Personal month", ins: state.personal.month },
-            { label: "Personal day", ins: state.personal.day },
-          ].map(({ label, ins }) => (
-            <div key={label} className="flex items-center gap-4 p-5">
-              <NumberOrb value={ins.value} size="md" isMaster={ins.isMaster} />
-              <div>
-                <span className="label">{label}</span>
-                <p className="text-base text-bone-300">Current vibration</p>
-              </div>
+        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2">
+          <PersonalNow personal={state.personal} />
+          {py && (
+            <div className="lg:mt-10">
+              <h3 className="text-2xl lg:text-3xl">A year of {py.theme.toLowerCase()}</h3>
+              <p className="mt-3 text-lg">{py.summary}</p>
+              <p className="mt-3 text-bone-200">
+                <strong className="font-semibold text-gold-200">Guidance.</strong> {py.advice}
+              </p>
+              <Words items={py.keywords} className="mt-4" />
             </div>
-          ))}
+          )}
         </div>
-        {py && (
-          <div className="frame p-5 sm:p-6">
-            <span className="label-accent">A {py.theme} year</span>
-            <p className="mt-3 text-base text-bone-100">{py.summary}</p>
-            <p className="mt-2 text-base text-bone-300">
-              <span className="text-gold-200">Guidance · </span>
-              {py.advice}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {py.keywords.map((k) => (
-                <Chip key={k} tone="muted">{k}</Chip>
-              ))}
-            </div>
-          </div>
-        )}
       </section>
 
-      <section className="space-y-6">
-        <SectionRow title="Pinnacles & challenges" meta="Lifetime" />
-        <div className="grid gap-6 lg:grid-cols-2">
-          <CycleList
-            title="Pinnacles"
-            items={state.pinnacles.map((p) => ({
-              key: p.index,
-              value: p.value,
-              isMaster: p.isMaster,
-              name: `Pinnacle ${p.index}`,
-              ages: p.label,
-              summary: pick(pinnacleMeanings, p.value)?.summary,
-              active: inRange(state.age, p),
-            }))}
-          />
-          <CycleList
-            title="Challenges"
-            items={state.challenges.map((c) => ({
-              key: c.index,
-              value: c.value,
-              isMaster: false,
-              name: `Challenge ${c.index}`,
-              ages: c.label,
-              summary: pick(challengeMeanings, c.value)?.summary,
-              active: inRange(state.age, c),
-            }))}
+      <section>
+        <SectionRow title="Pinnacles and challenges" meta="Lifetime" />
+        <div className="mt-12">
+          <Seasons
+            pinnacles={state.pinnacles}
+            challenges={state.challenges}
+            age={state.age}
+            pinnacleText={(v) => pick(pinnacleMeanings, v)?.summary}
+            challengeText={(v) => pick(challengeMeanings, v)?.summary}
           />
         </div>
       </section>

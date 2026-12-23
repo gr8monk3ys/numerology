@@ -1,9 +1,12 @@
 "use client";
 
 import type { Reading } from "@/lib/numerology";
+import { starFigure } from "@/lib/clock/geometry";
 import { buildCosmicProfile } from "@/lib/content/cosmic";
+import { Figure } from "@/components/clock/Figure";
 import { NumberOrb } from "@/components/ui/NumberOrb";
-import { Chip } from "@/components/ui/Chip";
+import { Words } from "@/components/ui/Chip";
+import { Facts } from "@/components/ui/Facts";
 import { SectionRow } from "@/components/ui/SectionHeading";
 import { PlanesChart } from "@/components/reading/PlanesChart";
 
@@ -13,52 +16,32 @@ const ROMAN: Record<number, string> = {
   15: "XV", 16: "XVI", 17: "XVII", 18: "XVIII", 19: "XIX", 20: "XX", 21: "XXI",
 };
 
-function TarotCard({
-  index,
-  name,
-  keywords,
-  role,
-}: {
-  index: number;
-  name: string;
-  keywords: string[];
-  role: string;
-}) {
+/** A birth card, illustrated with the star its own number draws. */
+function TarotCard({ index, name, keywords, role }: { index: number; name: string; keywords: string[]; role: string }) {
   return (
-    <div className="flex w-40 flex-col gap-3">
-      <div className="relative aspect-[2/3] rounded-t-full border border-gold-400 bg-sky-700 px-3 pt-10 pb-3">
-        <div className="flex h-full flex-col justify-between">
-          <span className="font-figures text-base text-gold-300">{ROMAN[index]}</span>
-          <span className="text-xl font-semibold leading-tight text-bone-50">{name}</span>
-        </div>
+    <figure className="arcanum">
+      <div className="arcanum-face">
+        <span className="numeral text-3xl text-gold-200">{ROMAN[index]}</span>
+        <Figure threads={index ? [{ points: starFigure(index), tone: "leaf" }] : []} />
+        <span className="arcanum-name">{name}</span>
       </div>
-      <div>
+      <figcaption className="mt-3">
         <span className="label">{role}</span>
-        <div className="mt-1.5 flex flex-wrap gap-1">
-          {keywords.slice(0, 3).map((k) => (
-            <Chip key={k} tone="muted">{k}</Chip>
-          ))}
-        </div>
-      </div>
-    </div>
+        <Words items={keywords.slice(0, 3)} />
+      </figcaption>
+    </figure>
   );
 }
 
-
-export function CosmicProfile({
-  reading,
-}: {
-  reading: Reading;
-}) {
+export function CosmicProfile({ reading }: { reading: Reading }) {
   const p = buildCosmicProfile(reading);
 
   return (
-    <div className="space-y-20">
-      {/* Tarot Birth Card */}
-      <section className="space-y-6">
+    <>
+      <section id="tarot" data-clock="ring-0">
         <SectionRow title="Tarot birth card" meta="Major arcana" />
-        <div className="frame flex flex-col gap-8 p-6 md:flex-row md:items-start sm:p-8">
-          <div className="flex gap-5">
+        <div className="mt-10 grid gap-10 md:grid-cols-[auto_1fr] md:gap-14">
+          <div className="flex gap-6">
             {p.tarot.personality && (
               <TarotCard
                 index={p.tarot.card.personality}
@@ -68,142 +51,107 @@ export function CosmicProfile({
               />
             )}
             {!p.tarot.card.same && p.tarot.soul && (
-              <TarotCard
-                index={p.tarot.card.soul}
-                name={p.tarot.soul.name}
-                keywords={p.tarot.soul.keywords}
-                role="Soul"
-              />
+              <TarotCard index={p.tarot.card.soul} name={p.tarot.soul.name} keywords={p.tarot.soul.keywords} role="Soul" />
             )}
           </div>
-          <div className="flex-1 space-y-3">
-            <p className="text-base leading-relaxed text-bone-100">{p.tarot.personality?.birthCard}</p>
+          <div className="space-y-4">
+            <p className="text-lg">{p.tarot.personality?.birthCard}</p>
             {!p.tarot.card.same && p.tarot.soul && (
-              <p className="text-base text-bone-300">
-                <span className="text-gold-200">{p.tarot.soul.name} (soul card) · </span>
-                {p.tarot.soul.numerology}
+              <p className="text-bone-200">
+                <strong className="font-semibold text-gold-200">{p.tarot.soul.name}, your soul card.</strong> {p.tarot.soul.numerology}
               </p>
             )}
           </div>
         </div>
       </section>
 
-      {/* Astrology */}
-      <section className="space-y-6">
+      <section id="stars" data-clock="ring-4">
         <SectionRow title="Written in the stars" />
-        <div className="divided md:grid-cols-2">
+        <div className="mt-10 grid gap-x-12 gap-y-12 md:grid-cols-2">
           {p.sun && (
-            <div className="p-6">
-              <h3 className="text-xl">{p.sun.sign}</h3>
-              <span className="label">Sun sign</span>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                <Chip tone="muted">{p.sun.element}</Chip>
-                <Chip tone="muted">{p.sun.modality}</Chip>
-                <Chip tone="muted">Ruled by {p.sun.rulingPlanet}</Chip>
-              </div>
-              <p className="mt-4 text-base text-bone-300">{p.sun.numerologyNote}</p>
+            <div>
+              <p className="label">Sun sign</p>
+              <h3 className="text-3xl">{p.sun.sign}</h3>
+              <Words className="mt-2" items={[p.sun.element, p.sun.modality, `Ruled by ${p.sun.rulingPlanet}`]} />
+              <p className="mt-4 text-bone-200">{p.sun.numerologyNote}</p>
             </div>
           )}
-          <div className="p-6">
-            <h3 className="text-xl">{p.chinese.animal}</h3>
-            <span className="label">Chinese zodiac</span>
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {p.chinese.traits.slice(0, 4).map((t) => (
-                <Chip key={t} tone="muted">{t}</Chip>
-              ))}
-            </div>
-            <p className="mt-4 text-base text-bone-300">{p.chinese.summary}</p>
+          <div>
+            <p className="label">Chinese zodiac</p>
+            <h3 className="text-3xl">{p.chinese.animal}</h3>
+            <Words className="mt-2" items={p.chinese.traits.slice(0, 4)} />
+            <p className="mt-4 text-bone-200">{p.chinese.summary}</p>
           </div>
         </div>
       </section>
 
-      {/* Planes of Expression */}
-      <section className="space-y-6">
+      <section id="planes" data-clock="name">
         <SectionRow title="Planes of expression" meta={`${p.planes.result.dominant} dominant`} />
-        <PlanesChart result={p.planes.result} content={p.planes.content} />
+        <div className="mt-8">
+          <PlanesChart result={p.planes.result} content={p.planes.content} />
+        </div>
       </section>
 
-      {/* Life Cycles */}
-      <section className="space-y-6">
+      <section id="cycles" data-clock="ring-0">
         <SectionRow title="Three life cycles" />
-        <div className="divided md:grid-cols-3">
+        <ol className="mt-10 grid gap-12">
           {p.cycles.map((c) => (
-            <div key={c.index} className="p-6">
-              <div className="flex items-center gap-4">
-                <NumberOrb value={c.value} size="sm" isMaster={c.isMaster} />
-                <div>
-                  <h3 className="text-xl">{c.title}</h3>
-                  <span className="label">Ages {c.label}</span>
-                </div>
-              </div>
-              <p className="mt-4 font-figures text-base uppercase text-bone-500">
-                Ruled by your birth {c.ruler}
-              </p>
-              {c.meaning && <p className="mt-2 text-base text-bone-300">{c.meaning}</p>}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Bridges */}
-      <section className="space-y-6">
-        <SectionRow title="Bridge numbers" />
-        <div className="divided md:grid-cols-2">
-          {p.bridges.map((b) => (
-            <div key={b.key} className="p-6">
-              <div className="flex items-center gap-4">
-                <NumberOrb value={b.value} size="sm" />
-                <div>
-                  <span className="label">{b.label}</span>
-                  <h3 className="text-lg">{b.meaning?.title ?? `Bridge ${b.value}`}</h3>
-                </div>
-              </div>
-              <p className="mt-4 text-base text-bone-300">
-                Bridging {b.between}. {b.meaning?.summary}
-              </p>
-              {b.meaning?.advice && (
-                <p className="mt-2 text-base text-bone-100">
-                  <span className="text-gold-200">Tip · </span>
-                  {b.meaning.advice}
+            <li key={c.index} className="grid grid-cols-[5rem_1fr] gap-x-6 sm:grid-cols-[8rem_1fr] sm:gap-x-8">
+              <span className={`numeral text-7xl sm:text-8xl ${c.isMaster ? "text-ember-300" : ""}`}>{c.value}</span>
+              <div>
+                <h3 className="text-2xl">{c.title}</h3>
+                <p className="text-bone-300">
+                  Ages {c.label}, ruled by your birth {c.ruler}
                 </p>
-              )}
+                {c.meaning && <p className="mt-3 text-bone-200">{c.meaning}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="bridges" data-clock="ring-1">
+        <SectionRow title="Bridge numbers" />
+        <div className="mt-10 grid gap-12">
+          {p.bridges.map((b) => (
+            <div key={b.key} className="grid grid-cols-[5rem_1fr] gap-x-6 sm:grid-cols-[8rem_1fr] sm:gap-x-8">
+              <span className="numeral text-7xl sm:text-8xl">{b.value}</span>
+              <div>
+                <p className="label">{b.label.replace(" ✦ ", " to ")}</p>
+                <h3 className="text-2xl">{b.meaning?.title ?? `Bridge ${b.value}`}</h3>
+                <p className="mt-3 text-bone-200">
+                  Bridging {b.between}. {b.meaning?.summary}
+                </p>
+                {b.meaning?.advice && (
+                  <p className="mt-3">
+                    <strong className="font-semibold text-gold-200">Tip.</strong> {b.meaning.advice}
+                  </p>
+                )}
+              </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Lucky */}
-      <section className="space-y-6">
+      <section id="fortunate" data-clock="ring-0">
         <SectionRow title="Fortunate signatures" />
-        <div className="divided sm:grid-cols-2 lg:grid-cols-4">
-          <div className="p-5">
-            <span className="label">Lucky numbers</span>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {p.lucky.numbers.map((num) => (
-                <NumberOrb key={num} value={num} size="xs" />
-              ))}
-            </div>
-          </div>
-          {p.lucky.day && (
-            <div className="p-5">
-              <span className="label">Lucky day</span>
-              <p className="mt-3 text-lg text-bone-50">{p.lucky.day}</p>
-            </div>
-          )}
-          {p.lucky.colors && (
-            <div className="p-5">
-              <span className="label">Lucky colors</span>
-              <p className="mt-3 text-lg text-bone-50">{p.lucky.colors.join(", ")}</p>
-            </div>
-          )}
-          {p.lucky.gem && (
-            <div className="p-5">
-              <span className="label">Talisman stone</span>
-              <p className="mt-3 text-lg text-bone-50">{p.lucky.gem}</p>
-            </div>
-          )}
-        </div>
+        <Facts
+          className="mt-10"
+          items={[
+            [
+              "Lucky numbers",
+              <span key="numbers" className="mt-2 flex flex-wrap gap-2">
+                {p.lucky.numbers.map((num) => (
+                  <NumberOrb key={num} value={num} size="sm" />
+                ))}
+              </span>,
+            ],
+            ["Lucky day", p.lucky.day],
+            ["Lucky colors", p.lucky.colors?.join(", ")],
+            ["Talisman stone", p.lucky.gem],
+          ]}
+        />
       </section>
-    </div>
+    </>
   );
 }

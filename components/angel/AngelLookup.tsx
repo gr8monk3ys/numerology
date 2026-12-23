@@ -1,24 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { analyzeAngelNumber, findAngelEntry } from "@/lib/numerology";
-import { NumberOrb } from "@/components/ui/NumberOrb";
-import { Chip } from "@/components/ui/Chip";
+import { sequenceClock } from "@/lib/clock/state";
+import { Stage } from "@/components/clock/Stage";
+import { revealResult } from "@/components/ui/scroll";
 import { angelNumbers } from "@/lib/content/angel-numbers";
 import { useQueryParam } from "@/lib/hooks/use-query-param";
 
 const PATTERN_LABELS: Record<string, string> = {
-  triple: "Triple · amplified, urgent message",
-  quadruple: "Quadruple · a powerful, unmistakable sign",
-  "repeating-pair": "Repeating pair · a doubled, balanced message",
-  mirror: "Mirror hour · alignment and reflection",
-  ascending: "Ascending · forward momentum and growth",
-  descending: "Descending · release and letting go",
+  triple: "Triple: amplified, urgent message",
+  quadruple: "Quadruple: a powerful, unmistakable sign",
+  "repeating-pair": "Repeating pair: a doubled, balanced message",
+  mirror: "Mirror hour: alignment and reflection",
+  ascending: "Ascending: forward momentum and growth",
+  descending: "Descending: release and letting go",
   sequence: "Patterned sequence carrying guidance",
 };
 
+const RESULT = "angel-result";
+const EXAMPLE = analyzeAngelNumber("1234");
 const QUICK = ["111", "222", "333", "444", "1111", "1234"];
 
 export function AngelLookup() {
@@ -35,6 +38,8 @@ export function AngelLookup() {
   }, [query]);
   const entry = analysis ? (findAngelEntry(analysis.input, angelNumbers) ?? null) : null;
   const searched = query !== null;
+  const clock = useMemo(() => sequenceClock(analysis ?? EXAMPLE), [analysis]);
+  const [turn, setTurn] = useState(0);
 
   // A deep link fills the field it came from. The field is uncontrolled, so
   // this writes the DOM value rather than holding a copy in state.
@@ -46,6 +51,9 @@ export function AngelLookup() {
 
   function decode(input: string) {
     setQuery(input);
+    if (!analyzeAngelNumber(input).digits.length) return;
+    setTurn((t) => t + 1);
+    revealResult(RESULT, "nearest");
   }
 
   function handleSubmit(e: FormEvent) {
@@ -54,108 +62,116 @@ export function AngelLookup() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <form onSubmit={handleSubmit} className="frame transition-colors focus-within:border-gold-300">
-        <div className="flex items-center gap-3 p-3 sm:p-4">
-          <input
-            ref={inputRef}
-            type="text"
-            name="n"
-            inputMode="numeric"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="1111, 444, 12:12…"
-            className="field tabular border-0 bg-transparent px-1 focus:shadow-none"
-            aria-label="Number sequence"
-          />
-          <button type="submit" className="btn btn-primary shrink-0">
-            Decode
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 border-t hairline px-4 py-3">
-          <span className="label mr-1">Try</span>
-          {QUICK.map((q) => (
-            <button
-              key={q}
-              type="button"
-              onClick={() => {
-                if (inputRef.current) inputRef.current.value = q;
-                decode(q);
-              }}
-              className="tag transition-colors hover:border-gold-400/50 hover:text-gold-200"
-            >
-              {q}
+    <>
+      <Stage
+        title="Angel numbers"
+        lead="Keep seeing the same number everywhere? Repeating sequences are read as nudges from the universe. Decode yours, or browse the library."
+        clock={clock}
+        turn={turn}
+        under={
+          <p className="text-bone-200">
+            {analysis ? `${analysis.input}, struck on the hours it names.` : "An example: 1234, one hour after another."}
+          </p>
+        }
+      >
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="angel-number" className="field-label">Number sequence</label>
+          <div className="flex gap-3">
+            <input
+              ref={inputRef}
+              id="angel-number"
+              type="text"
+              name="n"
+              inputMode="numeric"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="1111, 444, 12:12…"
+              className="field tabular min-w-0"
+            />
+            <button type="submit" className="btn btn-primary shrink-0">
+              Decode
+              <ArrowRight className="h-4 w-4" />
             </button>
-          ))}
-        </div>
-      </form>
+          </div>
+          {/* Mounted empty and filled on a failed decode, so the message is
+              announced (a live region that appears with its text says nothing). */}
+          <p role="alert" className="field-error">
+            {searched && !analysis ? "Enter a number sequence to decode, like 111 or 12:12." : null}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5">
+            <span className="text-bone-200">Try</span>
+            {QUICK.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => {
+                  if (inputRef.current) inputRef.current.value = q;
+                  decode(q);
+                }}
+                className="btn btn-quiet font-figures min-w-8 text-lg"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        </form>
+      </Stage>
 
-      {/* Mounted empty and filled on a failed decode, so the message is
-          announced (a live region that appears with its text says nothing). */}
-      <p role="alert" className="font-figures text-base text-rubric-300">
-        {searched && !analysis ? (
-          <span className="mt-4 block">! Enter a number sequence to decode, like 111 or 12:12.</span>
-        ) : null}
-      </p>
+      <div id={RESULT} className="scroll-m-6">
+        {analysis && (
+          <section className="container-page pt-12">
+            <div className="flex flex-wrap items-end gap-x-12 gap-y-8">
+              <p className={`numeral ${analysis.input.length > 4 ? "text-[clamp(4rem,12vw,10rem)]" : "text-[clamp(6rem,17vw,15rem)]"} max-w-full [overflow-wrap:anywhere]`}>{analysis.input}</p>
+              <div className="min-w-0">
+                <h2>{entry?.title ?? `The message of ${analysis.input}`}</h2>
+                <p className="mt-3 text-lg text-bone-200">
+                  Root vibration{" "}
+                  <Link href={`/numbers/${analysis.root}`} className="link">
+                    {analysis.root}
+                  </Link>
+                </p>
+              </div>
+            </div>
 
-      {analysis && (
-        <div className="frame mt-6">
-          <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
-            <NumberOrb value={analysis.input} size="lg" />
-            <div className="min-w-0 flex-1">
-              <h3 className="text-2xl sm:text-3xl">
-                {entry?.title ?? `The message of ${analysis.input}`}
-              </h3>
-              <p className="mt-1 text-base text-bone-300">
-                Root vibration{" "}
+            {analysis.patterns.length > 0 && (
+              <ul className="mt-10 text-lg text-gold-200">
+                {analysis.patterns.map((p) => (
+                  <li key={p}>{PATTERN_LABELS[p] ?? p}</li>
+                ))}
+              </ul>
+            )}
+
+            {entry ? (
+              <>
+                <p className="mt-6 max-w-2xl text-xl text-bone-50">{entry.meaning}</p>
+                <dl className="mt-12 grid gap-x-12 gap-y-8 md:grid-cols-3">
+                  <Sense label="In love" value={entry.love} />
+                  <Sense label="In career" value={entry.career} />
+                  <Sense label="Spiritual" value={entry.spiritual} />
+                </dl>
+              </>
+            ) : (
+              <p className="mt-6 text-lg text-bone-200">
+                This exact sequence isn’t in the library yet, but its energy flows
+                from the root number{" "}
                 <Link href={`/numbers/${analysis.root}`} className="link">
                   {analysis.root}
                 </Link>
+                . Explore that number’s meaning for guidance.
               </p>
-            </div>
-          </div>
-
-          {analysis.patterns.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 border-t hairline px-6 py-4 sm:px-8">
-              {analysis.patterns.map((p) => (
-                <Chip key={p} tone="gold">{PATTERN_LABELS[p] ?? p}</Chip>
-              ))}
-            </div>
-          )}
-
-          {entry ? (
-            <>
-              <p className="border-t hairline px-6 py-5 text-base leading-relaxed text-bone-100 sm:px-8">
-                {entry.meaning}
-              </p>
-              <div className="divided rounded-none border-x-0 border-b-0 sm:grid-cols-3">
-                <MiniCard label="In love" value={entry.love} />
-                <MiniCard label="In career" value={entry.career} />
-                <MiniCard label="Spiritual" value={entry.spiritual} />
-              </div>
-            </>
-          ) : (
-            <p className="border-t hairline px-6 py-5 text-base text-bone-300 sm:px-8">
-              This exact sequence isn’t in the library yet, but its energy flows
-              from the root number{" "}
-              <Link href={`/numbers/${analysis.root}`} className="link">
-                {analysis.root}
-              </Link>
-              . Explore that number’s meaning for guidance.
-            </p>
-          )}
-        </div>
-      )}
-    </div>
+            )}
+          </section>
+        )}
+      </div>
+    </>
   );
 }
 
-function MiniCard({ label, value }: { label: string; value: string }) {
+function Sense({ label, value }: { label: string; value: string }) {
   return (
-    <div className="p-5">
-      <span className="label">{label}</span>
-      <p className="mt-2 text-base text-bone-200">{value}</p>
+    <div>
+      <dt className="text-xl font-semibold text-bone-50">{label}</dt>
+      <dd className="mt-1 text-bone-200">{value}</dd>
     </div>
   );
 }

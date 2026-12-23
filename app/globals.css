@@ -1,45 +1,72 @@
 @import "tailwindcss";
 
 /* ================================================================== */
-/*  NUMEN — the astronomical clock                                     */
-/*  Night ground, an ultramarine sky field, a vermilion twilight band, */
-/*  gilt rings and blackletter numerals. Numbers are round medallions; */
-/*  content sits on ruled plates, never in cards.                      */
+/*  NUMEN                                                              */
+/*  A name draws a figure across a nine-hour clock. The page is the    */
+/*  clock's own sky: day at the top, a band of ember, night below.     */
+/*  See DESIGN.md.                                                     */
 /* ================================================================== */
+/* System fonts stretched to the width our own two run at (measured on this site's text), so nothing moves when those arrive. */
+@font-face {
+  font-family: "Numen Text Fallback";
+  src: local("Times New Roman"), local("Liberation Serif");
+  size-adjust: 121.6%;
+  ascent-override: 103.6%;
+  descent-override: 24.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Numen Text Fallback Android";
+  src: local("Noto Serif");
+  size-adjust: 102.7%;
+  ascent-override: 122.7%;
+  descent-override: 29.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Numen Display Fallback";
+  src: local("Arial"), local("Roboto");
+  size-adjust: 76.6%;
+  ascent-override: 134.5%;
+  descent-override: 36.3%;
+  line-gap-override: 0%;
+}
+
 @theme {
-  /* Night */
-  --color-ink-950: #0a0911;
-  --color-ink-900: #0f0e1a;
-  --color-ink-850: #141326;
+  /* Day: the enamel sky every page opens on */
+  --color-day-900: #0f1859;
+  --color-day-800: #162477;
+  --color-day-700: #1d2f9c;
+  --color-day-600: #2a46cb;
+  --color-day-500: #4a66e6;
+  --color-day-400: #8294f5;
 
-  /* Sky field */
-  --color-sky-800: #111d4a;
-  --color-sky-700: #16255c;
-  --color-sky-600: #1b2c6e;
-  --color-sky-500: #2a3f8f;
+  /* Night: where results are read */
+  --color-night-950: #070919;
+  --color-night-900: #0b0e26;
+  --color-night-850: #141937;
 
-  /* Bone: the painted numerals and everything read */
-  --color-bone-50: #f3e9d2;
-  --color-bone-100: #e9dcc0;
-  --color-bone-200: #d6c9ad;
-  --color-bone-300: #b9ad95;
-  --color-bone-400: #9a907d;
-  --color-bone-500: #888070;
-  --color-bone-600: #6b6883;
+  /* Bone: letters, and the ivory of the letter ring */
+  --color-bone-50: #f9efdb;
+  --color-bone-100: #eee2c9;
+  --color-bone-200: #dccfb4;
+  --color-bone-300: #bfb59f;
+  --color-bone-400: #a49b8a;
+  --color-bone-500: #8d8779;
 
   /* Gilt */
-  --color-gold-100: #f6e3b0;
-  --color-gold-200: #ecc978;
-  --color-gold-300: #d9a441;
-  --color-gold-400: #c08a2c;
-  --color-gold-600: #74501a;
+  --color-gold-100: #ffe7b4;
+  --color-gold-200: #f4cf85;
+  --color-gold-300: #eab54d;
+  --color-gold-400: #c98f2f;
+  --color-gold-600: #7d5a24;
 
-  /* Twilight vermilion: master numbers and karmic debts only */
-  --color-rubric-300: #e89270;
-  --color-rubric-400: #c45a34;
-  --color-rubric-500: #a8482a;
+  /* Ember: the horizon, a second figure, master numbers and karmic debts */
+  --color-ember-300: #f59e7d;
+  --color-ember-400: #e2663d;
+  --color-ember-500: #cf4a22;
   /* Verdigris: strengths */
-  --color-sage-400: #78ad96;
+  --color-sage-400: #86bfa6;
 
   --font-display: var(--font-fraktur), "Old English Text MT", serif;
   --font-sans: var(--font-texturina), Georgia, serif;
@@ -48,11 +75,27 @@
 }
 
 :root {
-  --line: rgba(217, 164, 65, 0.2);
-  --line-strong: rgba(217, 164, 65, 0.45);
-  --iron: rgba(233, 220, 192, 0.13);
-  --surface: #0f0e1a;
-  --surface-raised: var(--color-sky-700);
+  --ground: var(--color-night-900);
+  --well: var(--color-night-950);
+  --hover: var(--color-night-850);
+  --line: rgba(249, 239, 219, 0.16);
+  --line-strong: rgba(249, 239, 219, 0.38);
+}
+/* On the day ground secondary text and rules lean toward the sky, so nothing reads as grey on blue. */
+.ground-day {
+  --ground: var(--color-day-700);
+  --well: var(--color-day-900);
+  --hover: var(--color-day-800);
+  --line: rgba(233, 236, 255, 0.24);
+  --line-strong: rgba(233, 236, 255, 0.5);
+  --color-bone-200: #dfe2f6;
+  --color-bone-300: #c8cdf0;
+  --color-bone-400: #b7bdea;
+  --color-bone-500: #a5ace0;
+  background-color: var(--ground);
+}
+.ground-night {
+  background-color: var(--ground);
 }
 
 @layer base {
@@ -60,30 +103,24 @@
     color-scheme: dark;
   }
   html {
-    /* Anchor jumps and focus scrolling clear the sticky header. */
-    scroll-padding-top: 5rem;
-    -webkit-tap-highlight-color: rgba(217, 164, 65, 0.18);
-    scrollbar-color: var(--color-gold-600) var(--color-ink-950);
+    scroll-padding-top: 1.5rem;
+    background-color: var(--color-night-900);
+    -webkit-tap-highlight-color: rgba(234, 181, 77, 0.18);
+    scrollbar-color: var(--color-gold-600) var(--color-night-950);
   }
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
     }
   }
-  a,
-  button,
-  input,
-  select,
-  textarea,
-  label,
-  summary {
+  a, button, input, select, textarea, label, summary {
     touch-action: manipulation;
   }
   body {
-    background-color: var(--color-ink-950);
+    background-color: var(--color-night-900);
     color: var(--color-bone-100);
     font-family: var(--font-sans);
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
     line-height: 1.6;
     font-optical-sizing: auto;
     font-variant-numeric: lining-nums;
@@ -92,17 +129,24 @@
     caret-color: var(--color-gold-300);
   }
   ::selection {
-    background: var(--color-sky-500);
-    color: var(--color-bone-50);
+    background: var(--color-gold-300);
+    color: var(--color-night-900);
   }
   /* Blackletter carries the two top heading levels; below that it is too
      dense to scan, so h3 and h4 stay in the text face. */
   h1, h2 {
     font-family: var(--font-display);
     font-weight: 700;
-    line-height: 1.02;
+    line-height: 0.98;
     color: var(--color-bone-50);
     text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(2.875rem, min(6.5vw, 11.6svh), 7.5rem);
+    line-height: 0.9;
+  }
+  h2 {
+    font-size: clamp(2.375rem, 5vw, 4.5rem);
   }
   h3, h4 {
     font-family: var(--font-sans);
@@ -111,12 +155,8 @@
     color: var(--color-bone-50);
     text-wrap: balance;
   }
-  /* Gilt belongs to rings and numerals; emphasis in a heading stays in its ink. */
-  h1 em, h2 em, h3 em {
-    font-style: normal;
-  }
   p {
-    max-width: 72ch;
+    max-width: 68ch;
     text-wrap: pretty;
   }
   input[type="date"] {
@@ -134,12 +174,6 @@
 @utility hairline-strong {
   border-color: var(--line-strong);
 }
-@utility bg-surface {
-  background-color: var(--surface);
-}
-@utility bg-surface-raised {
-  background-color: var(--surface-raised);
-}
 @utility tabular {
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -151,148 +185,85 @@
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+    @apply mx-auto w-full max-w-[96rem] px-5 sm:px-8 lg:px-12;
   }
 
-  /* Small label voice: text face, small caps, a little air. */
-  .label,
-  .label-accent {
+  /* The quiet line that says what a number or a name is. */
+  .label {
     font-family: var(--font-sans);
     font-size: 1.0625rem;
-    font-weight: 500;
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.06em;
-    color: var(--color-bone-400);
-  }
-  .label-accent {
-    color: var(--color-gold-300);
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--color-bone-300);
   }
 
-  /* A plate: content between a gilt double rule above and a hairline below.
-     No box, no fill. */
-  .frame {
-    position: relative;
-    border-top: 3px double var(--line-strong);
-    border-bottom: 1px solid var(--line);
-  }
-  /* A sky plate: the one filled surface, an ultramarine field. Secondary
-     text is retinted toward the field so it never reads as grey on blue. */
-  .frame-raised {
-    position: relative;
-    background-color: var(--surface-raised);
-    border-top: 3px double var(--color-gold-300);
-    border-bottom: 3px double var(--color-gold-300);
-    --color-bone-300: #cfcbe0;
-    --color-bone-400: #b9b8d6;
-    --color-bone-500: #a9aad0;
-    --iron: rgba(233, 220, 192, 0.22);
-    --surface: var(--color-sky-800);
-  }
-
-  /* A ruled grid: cells share single iron rules, no outer box. */
-  .divided {
-    display: grid;
-    gap: 1px;
-    overflow: hidden;
-    border-top: 1px solid var(--line-strong);
-    border-bottom: 1px solid var(--line);
-  }
-  .divided > * {
-    box-shadow: 0 0 0 1px var(--iron);
-  }
-  .cell-hover {
-    transition: background-color 0.2s ease;
-  }
-  .cell-hover:hover {
-    background-color: var(--color-ink-850);
-  }
-
-  .section-row {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--line-strong);
-  }
-
-  /* Buttons: gilt plate for the one primary action, gilt rule for the rest. */
+  /* Buttons: one gilt plate for the action a form exists for, an outline for the rest. */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0 1.25rem;
-    font-family: var(--font-sans);
-    font-size: 1rem;
-    font-weight: 600;
+    gap: 0.625rem;
+    min-height: 3.25rem;
+    padding: 0 1.5rem;
+    font-size: 1.0625rem;
+    font-weight: 650;
     white-space: nowrap;
+    border: 1px solid transparent;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
   }
   .btn:active {
     transform: translateY(1px);
   }
-  .btn:disabled {
-    opacity: 0.5;
-    pointer-events: none;
-  }
-  .btn-sm {
-    min-height: 2.25rem;
-    padding: 0 0.875rem;
-    font-size: 0.9375rem;
-  }
   .btn-primary {
-    color: var(--color-ink-950);
+    color: var(--color-night-900);
     background-color: var(--color-gold-300);
-    border: 1px solid var(--color-gold-300);
   }
   .btn-primary:hover {
-    background-color: var(--color-gold-200);
-    border-color: var(--color-gold-200);
+    background-color: var(--color-gold-100);
   }
   .btn-secondary {
     color: var(--color-bone-50);
-    background-color: transparent;
-    border: 1px solid var(--line-strong);
+    border-color: var(--line-strong);
   }
   .btn-secondary:hover {
     border-color: var(--color-gold-300);
     color: var(--color-gold-200);
   }
-  .btn-ghost {
+  .btn-quiet {
+    min-height: 2.75rem;
+    padding: 0;
     color: var(--color-bone-200);
-    background-color: transparent;
-    border: 1px solid transparent;
   }
-  .btn-ghost:hover {
+  .btn-quiet:hover {
     color: var(--color-gold-200);
   }
 
-  /* Inputs: a dark well with a gilt rule. */
+  /* Inputs: a well cut into the ground, underlined in gilt. */
   .field {
     width: 100%;
-    height: 3rem;
+    height: 3.25rem;
     padding: 0 0.875rem;
-    border: 1px solid var(--line-strong);
-    background-color: var(--surface);
+    border: 0;
+    border-bottom: 2px solid var(--color-gold-400);
+    border-radius: 0;
+    background-color: var(--well);
     color: var(--color-bone-50);
-    font-size: 1.0625rem;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    font-size: 1.1875rem;
+    transition: border-color 0.15s ease;
   }
   .field::placeholder {
     color: var(--color-bone-500);
   }
-  .field:hover {
-    border-color: var(--color-gold-400);
+  .field:hover,
+  .field:focus {
+    border-color: var(--color-gold-200);
   }
   .field:focus {
-    outline: none;
-    border-color: var(--color-gold-200);
-    background-color: var(--color-ink-850);
+    outline: 2px solid var(--color-gold-200);
+    outline-offset: 0;
   }
   .field[aria-invalid="true"] {
-    border-color: var(--color-rubric-400);
+    border-color: var(--color-ember-300);
   }
   /* Native date field: gilt calendar glyph (WebKit/Blink). Firefox has no
      indicator pseudo-element and is carried by color-scheme: dark alone. */
@@ -300,49 +271,47 @@
     width: 1.125rem;
     height: 1.125rem;
     cursor: pointer;
-    opacity: 0.85;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9a441' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='1'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eab54d' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='1'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
   }
-  .field[type="date"]::-webkit-calendar-picker-indicator:hover {
-    opacity: 1;
-  }
-  .field[type="date"]::-webkit-datetime-edit-text {
-    color: var(--color-bone-500);
-    padding: 0 0.15em;
+  .field[type="date"]::-webkit-calendar-picker-indicator:focus-visible {
+    outline: 2px solid var(--color-gold-200);
+    outline-offset: 3px;
   }
   .field-label {
     display: block;
     margin-bottom: 0.375rem;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 600;
-    color: var(--color-gold-200);
+    line-height: 1.35;
+    color: var(--color-bone-50);
   }
   .field-hint {
-    margin-top: 0.5rem;
-    font-size: 0.875rem;
-    color: var(--color-bone-400);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--color-bone-300);
   }
   .field-error {
     margin-top: 0.5rem;
-    font-size: 0.9375rem;
-    color: var(--color-rubric-300);
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--color-ember-300);
   }
   .checkbox {
     appearance: none;
-    width: 1.125rem;
-    height: 1.125rem;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
     border: 1px solid var(--line-strong);
-    background-color: var(--surface);
+    background-color: var(--well);
     display: inline-grid;
     place-content: center;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
   }
   .checkbox::before {
     content: "";
-    width: 0.5625rem;
-    height: 0.5625rem;
-    background-color: var(--color-ink-950);
+    width: 0.625rem;
+    height: 0.625rem;
+    background-color: var(--color-night-900);
     clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
     transform: scale(0);
     transition: transform 0.12s ease;
@@ -355,30 +324,24 @@
     transform: scale(1);
   }
 
-  /* Tag: a word between two thin rules, no pill. */
+  /* A word set apart from the sentence, with no box round it. Ember for masters and debts. */
   .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.0625rem 0.5rem;
-    border: 1px solid var(--iron);
-    font-size: 1rem;
-    line-height: 1.3;
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.05em;
-    color: var(--color-bone-200);
-    white-space: nowrap;
+    display: inline-block;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    color: var(--color-bone-300);
   }
-  .tag-accent {
-    border-color: var(--line-strong);
+  .tag-gold {
     color: var(--color-gold-200);
   }
-  .tag-rubric {
-    border-color: var(--color-rubric-400);
-    color: var(--color-rubric-300);
+  .tag-ember {
+    color: var(--color-ember-300);
+    font-weight: 650;
   }
-  .tag-muted {
-    color: var(--color-bone-400);
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 1.125rem;
   }
 
   .link {
@@ -394,56 +357,33 @@
     text-decoration-color: var(--color-gold-200);
   }
 
-  /* A worked sum, set as a small ruled table of steps. */
-  .sum {
-    border-top: 1px solid var(--line-strong);
-    border-bottom: 1px solid var(--line);
-    padding: 0.875rem 0;
-    font-family: var(--font-sans);
-    font-variant-numeric: tabular-nums lining-nums;
-    line-height: 1.9;
-    color: var(--color-bone-200);
-    white-space: pre-wrap;
-  }
-  .sum .key { color: var(--color-bone-400); font-variant-caps: all-small-caps; letter-spacing: 0.05em; }
-  .sum .val { color: var(--color-bone-50); }
-  .sum .hi { color: var(--color-gold-200); font-weight: 600; }
-  .sum .dim { color: var(--color-bone-400); }
-  .sum .rub { color: var(--color-rubric-300); }
-
-  /* Segmented control: the pressed option inverts to a gilt plate. */
+  /* Segmented control. */
   .segmented {
     display: inline-flex;
-    border: 1px solid var(--line-strong);
+    gap: 1.5rem;
   }
   .segmented > button {
-    min-height: 2.25rem;
-    padding: 0 0.875rem;
-    font-size: 0.9375rem;
+    min-height: 2.75rem;
+    font-size: 1.125rem;
     color: var(--color-bone-300);
-    transition: background-color 0.15s ease, color 0.15s ease;
-  }
-  .segmented > button + button {
-    border-left: 1px solid var(--line);
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s ease;
   }
   .segmented > button:hover {
     color: var(--color-gold-200);
   }
   .segmented > button[aria-pressed="true"] {
-    background-color: var(--color-gold-300);
-    color: var(--color-ink-950);
-    font-weight: 600;
+    color: var(--color-bone-50);
+    border-color: var(--color-gold-300);
   }
 
   .meter {
-    height: 4px;
+    height: 0.625rem;
     width: 100%;
-    background-color: var(--iron);
+    background-color: var(--line);
     overflow: hidden;
   }
-  /* The fill is full width and scaled from the left: `transform` animates on
-     the compositor, where `width` re-ran layout. Components set
-     `transform: scaleX(fraction)`. */
+  /* The fill is scaled, not resized, so it animates without layout. */
   .meter > span {
     display: block;
     width: 100%;
@@ -453,7 +393,7 @@
     transition: transform 0.7s var(--ease-settle);
   }
 
-  /* A number medallion: a small dial face. */
+  /* Every number is a small dial face. */
   .medallion {
     position: relative;
     display: flex;
@@ -462,183 +402,709 @@
     justify-content: center;
     aspect-ratio: 1;
     border-radius: 9999px;
-    border: 1px solid var(--color-gold-400);
-    background-color: var(--surface);
+    box-shadow: inset 0 0 0 2px var(--color-gold-300), inset 0 0 0 4px var(--color-night-950), inset 0 0 0 5px var(--color-gold-600);
+    background-color: var(--color-night-950);
     color: var(--color-bone-50);
     font-family: var(--font-display);
     font-weight: 700;
     line-height: 1;
     user-select: none;
   }
-  /* The inner ring every dial face carries. */
-  .medallion::before {
-    content: "";
-    position: absolute;
-    inset: 9%;
-    border-radius: inherit;
-    border: 1px solid var(--iron);
-  }
   .medallion-master {
-    background-color: var(--color-sky-600);
-    border-color: var(--color-rubric-400);
+    background-color: var(--color-day-700);
     color: var(--color-gold-100);
-  }
-  .medallion-master::before {
-    border-color: var(--color-gold-300);
+    box-shadow: inset 0 0 0 2px var(--color-ember-400), inset 0 0 0 4px var(--color-day-900), inset 0 0 0 5px var(--color-gold-300);
   }
   .medallion-karmic {
-    border-color: var(--color-rubric-400);
-    color: var(--color-rubric-300);
-  }
-  .medallion-karmic::before {
-    border-color: var(--color-rubric-500);
+    color: var(--color-ember-300);
+    box-shadow: inset 0 0 0 2px var(--color-ember-400), inset 0 0 0 4px var(--color-night-950), inset 0 0 0 5px var(--color-ember-500);
   }
 
-  /* Ad unit: labelled, ruled like any other plate, never styled as content. */
+  /* Ad unit: labelled, never styled as content. */
   .ad-slot {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.5rem;
     padding: 1rem 0;
-    border-top: 1px solid var(--iron);
-    border-bottom: 1px solid var(--iron);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
   .ad-slot-label {
     font-size: 1rem;
     font-variant-caps: all-small-caps;
     letter-spacing: 0.08em;
-    color: var(--color-bone-400);
+    color: var(--color-bone-300);
   }
-  .ad-slot-placeholder {
+}
+
+@layer components {
+  /* ------------------------------------------------------------------ */
+  /*  The clock                                                          */
+  /* ------------------------------------------------------------------ */
+  .clock {
+    position: relative;
+    aspect-ratio: 1;
+  }
+  .clock-face {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transition: opacity 0.5s ease;
+  }
+  /* The lit clock is drawn larger than its box, so lifted rings and the shadow have room (BLEED in lib/clock/gl.ts). */
+  .clock-canvas {
+    position: absolute;
+    inset: -12%;
+    width: 124%;
+    height: 124%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .clock[data-lit="true"] > .clock-canvas {
+    opacity: 1;
+  }
+  .clock[data-lit="true"] > .clock-face {
+    opacity: 0;
+  }
+  .clock-face text {
+    text-anchor: middle;
+  }
+  .clock-rim {
+    fill: var(--color-night-950);
+    stroke: var(--color-gold-300);
+    stroke-width: 12;
+  }
+  .clock-numeral {
+    font-family: var(--font-display);
+    font-weight: 700;
+    fill: var(--color-gold-600);
+    transition: fill 0.4s ease;
+  }
+  .clock-numeral[data-lit="true"] {
+    fill: var(--color-gold-300);
+  }
+  .clock-band {
+    fill: none;
+    stroke: #ddcda9;
+  }
+  .clock-letter text {
+    font-family: var(--font-sans);
+    font-weight: 650;
+    fill: var(--color-night-900);
+    transition: fill 0.25s ease;
+  }
+  .clock-letter path {
+    fill: var(--color-day-700);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .clock-letter[data-lit="true"] text {
+    fill: var(--color-gold-200);
+  }
+  .clock-letter[data-lit="true"] path {
+    opacity: 1;
+  }
+  .clock-line {
+    fill: none;
+    stroke: var(--color-gold-300);
+  }
+  .clock-ring {
+    fill: none;
+    stroke: var(--color-gold-400);
+    stroke-width: 3;
+    stroke-opacity: 0.7;
+  }
+  .clock-ring[data-lit="true"] {
+    stroke: var(--color-gold-200);
+    stroke-width: 5;
+    stroke-opacity: 1;
+  }
+  .clock-body {
+    fill: var(--color-gold-300);
+    stroke: var(--color-night-950);
+    stroke-width: 2;
+  }
+  .clock-body[data-flagged="true"] {
+    fill: var(--color-ember-400);
+  }
+  .clock-hand {
+    fill: var(--color-gold-200);
+  }
+  .clock-centre {
+    fill: var(--color-night-950);
+    stroke: var(--color-gold-300);
+    stroke-width: 8;
+  }
+  .clock-value {
+    font-family: var(--font-display);
+    font-weight: 700;
+    fill: var(--color-bone-50);
+  }
+  .clock-turn {
+    transform-origin: 0 0;
+    transform: rotate(var(--turn));
+    transition: transform 1.1s var(--ease-settle);
+  }
+  .figure-path polyline,
+  .figure-path circle {
+    fill: none;
+    stroke: var(--color-gold-100);
+    stroke-linejoin: round;
+  }
+  .figure-path .figure-pin {
+    fill: var(--color-gold-100);
+    stroke: none;
+  }
+  .figure-ember polyline,
+  .figure-ember circle {
+    stroke: var(--color-ember-400);
+  }
+  .figure-ember .figure-pin {
+    fill: var(--color-ember-400);
+  }
+
+  /* A figure on its own: nine faint hours and the path across them. */
+  .figure-hours {
+    fill: none;
+    stroke: var(--line-strong);
+  }
+  .figure-hour {
+    fill: var(--line-strong);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Pages                                                              */
+  /* ------------------------------------------------------------------ */
+
+  /* The horizon: day meets night along the same curve the clock's sky does. */
+  .horizon {
+    height: clamp(4.5rem, 15vw, 15rem);
+    margin-bottom: -1px;
+    background:
+      radial-gradient(74% 100% at 50% 100%, var(--color-night-900) 82%, var(--color-ember-500) 82.4%, var(--color-ember-500) 98.4%, var(--color-day-700) 99%);
+  }
+
+  /* A page opens on its question and the clock that answers it. */
+  .stage {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .stage-clock {
+    display: grid;
+    justify-items: center;
+  }
+  .stage-clock > .clock {
+    width: min(86vw, 26rem);
+  }
+  @media (min-width: 64rem) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr) min(47vw, 84svh, 48rem);
+      column-gap: 5vw;
+      align-items: center;
+    }
+    .stage-clock > .clock {
+      width: 100%;
+    }
+  }
+
+  /* The home page keeps its clock in view while the six numbers pass it. */
+  .watch-clock {
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+  }
+  .watch-clock > .clock {
+    width: min(84vw, 38svh);
+  }
+  @media (min-height: 38rem) and (max-width: 63.99rem) {
+    .watch-clock {
+      position: sticky;
+      top: 0;
+      padding: 0.75rem 0 1rem;
+      background-color: var(--color-day-700);
+    }
+  }
+  @media (min-width: 64rem) {
+    .watch {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) min(51vw, 88svh, 50rem);
+      column-gap: 3vw;
+    }
+    .watch-clock {
+      order: 2;
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: calc(100svh - 5rem);
+      align-content: center;
+    }
+    .watch-clock > .clock {
+      width: 100%;
+    }
+  }
+
+
+  /* Skip link: off-screen until focused, then the first thing on the page. */
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.5rem 0.875rem;
+    background-color: var(--color-gold-300);
+    color: var(--color-night-900);
+    font-weight: 600;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+
+  /* The six results under the home form: the answer at once, and the clock's controls. */
+  .six {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.125rem;
+    min-height: 4.75rem;
+    padding: 0.375rem 0;
+    color: var(--color-bone-200);
+    border-bottom: 2px solid var(--line);
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .six:hover {
+    background-color: var(--hover);
+  }
+  .six[aria-pressed="true"] {
+    color: var(--color-bone-50);
+    border-color: var(--color-gold-300);
+  }
+  .six-value {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 2.25rem;
+    line-height: 1;
+  }
+  .six-name {
+    font-size: clamp(0.6875rem, 2.9vw, 0.9375rem);
+    line-height: 1.2;
+  }
+
+  /* The six numbers written out. The one the clock is reading stands at full strength. */
+  .sums > li {
+    display: grid;
+    grid-template-columns: minmax(4.75rem, auto) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    padding: 2.5rem 0;
+  }
+  .sums-value {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(6rem, 13vw, 12rem);
+    line-height: 0.8;
+    color: var(--color-day-400);
+    transition: color 0.4s ease;
+  }
+  .sums > li[data-active="true"] .sums-value {
+    color: var(--color-bone-50);
+  }
+  @media (min-width: 64rem) {
+    .sums > li {
+      grid-template-columns: minmax(10rem, 15vw) minmax(0, 1fr);
+      align-items: center;
+      min-height: 62svh;
+      padding: 0;
+    }
+  }
+
+  /* A name set large, each letter over the digit it stands for. */
+  .letters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
+  }
+  .letters-one {
+    display: grid;
+    justify-items: center;
+    padding: 0 clamp(0.125rem, 0.35vw, 0.375rem);
+  }
+  .letters-one > :first-child {
+    font-size: clamp(2.5rem, 6vw, 6rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--color-bone-50);
+  }
+  .letters-one > :last-child {
+    font-size: clamp(1.125rem, 1.8vw, 1.625rem);
+    color: var(--color-gold-200);
+  }
+
+  /* Every numeral outside a dial. */
+  .numeral {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.85;
+    color: var(--color-bone-50);
+  }
+  .numeral-huge {
+    font-size: clamp(8rem, 20vw, 17rem);
+    line-height: 0.75;
+  }
+
+  /* The twelve numbers as a way in: each one draws its star on the clock. */
+  .pickn {
     display: grid;
     place-items: center;
+    min-height: 4.25rem;
+    font-size: 2.75rem;
+    color: var(--color-bone-200);
+    border-bottom: 2px solid var(--line);
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .pickn:hover {
+    background-color: var(--hover);
+  }
+  .pickn[data-shown="true"] {
+    color: var(--color-bone-50);
+    border-color: var(--color-gold-300);
+  }
+
+  /* A result, with its clock standing beside it. */
+  .result {
+    display: grid;
+    gap: 4rem;
+    padding-top: 3rem;
+  }
+  .result-body {
+    display: grid;
+    gap: clamp(5.5rem, 11vw, 9rem);
+    min-width: 0;
+  }
+  .result-aside {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .result {
+      grid-template-columns: minmax(0, 1fr) minmax(18rem, 27vw);
+      column-gap: 6vw;
+    }
+    .result-aside {
+      display: block;
+      position: sticky;
+      top: 2.5rem;
+      align-self: start;
+    }
+  }
+  .index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+  .index a {
+    padding: 0.5rem 0;
+    color: var(--color-bone-300);
+    transition: color 0.15s ease;
+  }
+  .index a:hover {
+    color: var(--color-gold-200);
+  }
+  .index a[aria-current="true"] {
+    color: var(--color-gold-200);
+  }
+  @media (min-width: 64rem) {
+    .index {
+      gap: 0 1.25rem;
+    }
+    .index a {
+      padding: 0.125rem 0;
+    }
+  }
+
+  /* A number, its figure, its sum and what it means. */
+  .reckoning {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7rem;
+    gap: 0 1.25rem;
+    align-items: start;
+  }
+  .reckoning > .figure {
+    grid-column: 2;
+    grid-row: 1;
     width: 100%;
-    min-height: 100px;
-    border: 1px dashed var(--iron);
-    font-size: 0.875rem;
-    color: var(--color-bone-400);
   }
-}
+  .reckoning-body {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 48rem) {
+    .reckoning {
+      grid-template-columns: minmax(9rem, 13vw) minmax(0, 1fr);
+      column-gap: 3vw;
+    }
+    .reckoning > .figure {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+    .reckoning-head,
+    .reckoning-body {
+      grid-column: 2;
+    }
+  }
+  .working {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    color: var(--color-gold-200);
+    max-width: none;
+    overflow-wrap: anywhere;
+  }
+  .working > span {
+    display: block;
+  }
 
-/* ------------------------------------------------------------------ */
-/*  The dial                                                           */
-/* ------------------------------------------------------------------ */
-.dial {
-  display: block;
-  height: auto;
-}
-.dial text {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-/* Hand and bodies turn about the dial centre, the origin of its viewBox. */
-.dial-turn {
-  transform-origin: 0 0;
-  transform: rotate(var(--turn));
-  transition: transform 1.1s var(--ease-settle);
-}
-/* The one authored moment: on load every body leaves twelve o'clock and
-   settles on its number, outer ring first. */
-@keyframes dial-settle {
-  from { transform: rotate(0deg); }
-}
-.dial-settle {
-  animation: dial-settle 1.6s var(--ease-settle) backwards;
-  animation-delay: var(--settle-delay, 0ms);
-}
-.dial-numeral {
-  fill: var(--color-bone-600);
-  transition: fill 0.5s ease;
-}
-.dial-numeral[data-lit="true"] {
-  fill: var(--color-gold-300);
-}
+  .more > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+    list-style: none;
+    color: var(--color-bone-200);
+    transition: color 0.15s ease;
+  }
+  .more > summary::-webkit-details-marker {
+    display: none;
+  }
+  .more > summary:hover {
+    color: var(--color-gold-200);
+  }
+  .more > summary > svg {
+    color: var(--color-gold-300);
+    transition: transform 0.2s ease;
+  }
+  .more[open] > summary > svg {
+    transform: rotate(45deg);
+  }
+  .more-body {
+    display: grid;
+    gap: 1.5rem;
+    padding: 0.75rem 0 1rem;
+  }
 
-/* The plate of numbers beside the dial: rows are the dial's controls. */
-.plate-row {
-  display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr);
-  align-items: center;
-  gap: 0.25rem 1rem;
-  width: 100%;
-  padding: 0.75rem 0.75rem;
-  text-align: left;
-  border-bottom: 1px solid var(--iron);
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-/* Below the two-column layout the dial pins under the header while the plate
-   scrolls beneath it, and a focused row scrolls clear of it. A short screen
-   (a phone on its side) has no room for that, so the dial scrolls away. */
-@media (min-height: 35rem) {
-  .dial-pin {
-    position: sticky;
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1.5rem;
   }
-  .plate-row {
-    scroll-margin-top: calc(40svh + 7rem);
+  .facts dd {
+    font-size: 1.1875rem;
+    line-height: 1.4;
+    color: var(--color-bone-50);
   }
-}
-@media (min-width: 64rem) {
-  .dial-pin {
-    position: sticky;
+  @media (min-width: 48rem) {
+    .facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.25rem 2rem;
+    }
   }
-  .plate-row {
-    scroll-margin-top: 0;
+
+  /* How many letters of a name stand at each hour. */
+  .tally {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.375rem;
   }
-}
-/* On a phone the sum sits under its description; from 640px it has its own column. */
-.plate-row > .plate-chain {
-  grid-column: 2;
-}
-/* The working of the pressed row, written out under its name. */
-.plate-working {
-  display: block;
-  font-size: 1.125rem;
-  font-variant-numeric: tabular-nums lining-nums;
-  color: var(--color-gold-200);
-  overflow-wrap: anywhere;
-}
-@media (min-width: 40rem) {
-  .plate-row {
-    grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  .tally > div {
+    position: relative;
+    padding-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
   }
-  .plate-row > .plate-chain {
-    grid-column: 3;
+  /* The digit each column counts stands under its stack. */
+  .tally-stack-label {
+    order: 1;
+    color: var(--color-bone-300);
   }
-}
-.plate-row:hover {
-  background-color: var(--color-ink-850);
-}
-.plate-row[aria-pressed="true"] {
-  background-color: var(--color-sky-700);
+  .tally .numeral {
+    order: -1;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .tally-note {
+    position: absolute;
+    bottom: 0;
+    font-size: clamp(0.6875rem, 2.7vw, 1rem);
+    line-height: 1;
+    color: var(--color-bone-300);
+  }
+  .tally-stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    width: 100%;
+  }
+  .tally-stack > i {
+    display: block;
+    height: 0.75rem;
+    background-color: var(--color-day-600);
+  }
+  .tally > [data-passion="true"] i {
+    background-color: var(--color-gold-300);
+  }
+
+  /* A birth card: an arched window onto the day, with its number's star. */
+  .arcanum {
+    width: min(12rem, 40vw);
+  }
+  .arcanum-face {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    gap: 0.5rem;
+    aspect-ratio: 5 / 8;
+    padding: 1.75rem 0.75rem 1rem;
+    border: 2px solid var(--color-gold-300);
+    border-radius: 999px 999px 0 0;
+    background: radial-gradient(90% 34% at 50% 100%, var(--color-night-950) 84%, var(--color-ember-500) 85%, var(--color-ember-500) 97%, var(--color-day-700) 98.5%);
+  }
+  .arcanum-face > .figure {
+    width: 100%;
+    align-self: center;
+  }
+  .arcanum-name {
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    color: var(--color-bone-50);
+  }
+
+  /* A lifetime to scale. */
+  .life {
+    position: relative;
+    display: flex;
+    gap: 3px;
+  }
+  .life-season {
+    display: grid;
+    flex-basis: 0;
+    min-width: 0;
+  }
+  .life-value {
+    display: grid;
+    place-items: center;
+    height: 6.5rem;
+    background-color: var(--color-day-800);
+    color: var(--color-bone-100);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 3.25rem;
+    line-height: 1;
+  }
+  .life-season[data-now="true"] > .life-value {
+    background-color: var(--color-day-600);
+    color: var(--color-bone-50);
+  }
+  .life-age {
+    padding-top: 0.375rem;
+    font-size: 1rem;
+    color: var(--color-bone-300);
+  }
+  .life-now {
+    position: absolute;
+    top: -0.5rem;
+    width: 3px;
+    height: 7.5rem;
+    margin-left: -1px;
+    background-color: var(--color-ember-400);
+  }
+
+  /* The twelve stars. */
+  .stars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.25rem;
+  }
+  @media (min-width: 40rem) {
+    .stars {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .stars {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4rem 3rem;
+    }
+  }
+  .star {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    color: var(--color-bone-100);
+  }
+  .star > .figure {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .star-value {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    line-height: 1;
+    color: var(--color-bone-50);
+  }
+  .star-name {
+    font-size: 1.1875rem;
+    transition: color 0.15s ease;
+  }
+  .star:hover .star-name {
+    color: var(--color-gold-200);
+  }
+  /* In the encyclopedia a phone sets the star beside the text, so the twelve can be skimmed. */
+  @media (max-width: 39.99rem) {
+    .entry {
+      position: relative;
+      min-height: 6.5rem;
+      padding-left: 8rem;
+    }
+    .entry .figure {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6.5rem;
+    }
+  }
+  /* Reaching for a star draws it again. */
+  @media (prefers-reduced-motion: no-preference) {
+    .star:is(:hover, :focus-visible) .figure-path polyline {
+      stroke-dasharray: 6000;
+      animation: draw-star 2.4s var(--ease-settle);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dial-turn {
-    transition: none;
-  }
-  .dial-settle {
-    animation: none;
-  }
-  .meter > span {
-    transition: none;
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
 
-/* Skip link: off-screen until focused, then the first thing on the page. */
-.skip-link {
-  position: fixed;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 100;
-  padding: 0.5rem 0.875rem;
-  background-color: var(--color-gold-300);
-  color: var(--color-ink-950);
-  font-weight: 600;
-  transform: translateY(-200%);
-}
-.skip-link:focus {
-  transform: none;
+@keyframes draw-star {
+  from {
+    stroke-dashoffset: 6000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }

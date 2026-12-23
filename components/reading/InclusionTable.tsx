@@ -16,35 +16,23 @@ export function InclusionTable({
 }) {
   return (
     <div>
-      <h3 className="label mb-3">Inclusion table</h3>
-      <dl className="divided grid-cols-3 sm:grid-cols-9">
+      <h3 className="text-xl">Inclusion table</h3>
+      <p className="mt-1 text-bone-300">How many letters of your name stand at each number.</p>
+      <dl className="tally mt-6">
         {VALUES.map((v) => {
           const count = counts[v] ?? 0;
-          const isLesson = count === 0;
           const isPassion = passion.includes(v);
           return (
-            <div
-              key={v}
-              data-value={v}
-              data-count={count}
-              className={isPassion ? "bg-gold-300/[0.05] p-4 text-center" : "p-4 text-center"}
-            >
-              <dt className="font-figures text-base uppercase text-bone-400">
-                {v}s
-              </dt>
-              <dd
-                className={
-                  isLesson
-                    ? "mt-1 font-figures text-2xl tabular text-bone-500"
-                    : isPassion
-                      ? "mt-1 font-figures text-2xl tabular text-gold-200"
-                      : "mt-1 font-figures text-2xl tabular text-bone-50"
-                }
-              >
-                {count}
+            <div key={v} data-value={v} data-count={count} data-passion={isPassion}>
+              <dt className="tally-stack-label">{v}s</dt>
+              <dd className="tally-stack">
+                {Array.from({ length: count }, (_, i) => (
+                  <i key={i} />
+                ))}
               </dd>
-              {isLesson && <dd className="mt-1 font-figures text-base uppercase text-bone-500">lesson</dd>}
-              {isPassion && <dd className="mt-1 font-figures text-base uppercase text-gold-200">passion</dd>}
+              <dd className={isPassion ? "numeral text-gold-200" : "numeral"}>{count}</dd>
+              {count === 0 && <dd className="tally-note">lesson</dd>}
+              {isPassion && <dd className="tally-note text-gold-200">passion</dd>}
             </div>
           );
         })}
