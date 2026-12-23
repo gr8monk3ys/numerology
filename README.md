@@ -3,9 +3,9 @@
 Live at https://numen.lscaturchio.xyz.
 
 A numerology calculator: type a name and a birth date, get the Pythagorean and
-Chaldean numbers written into them, set on a gothic astronomical clock: a
-dial whose rings turn to your numbers, blackletter numerals, and every
-reduction shown in full. Everything is computed in the browser; a name and a
+Chaldean numbers written into them, set on a gothic astronomical clock. Every
+letter stands at the hour of its value, so typing a name draws its own figure
+across the dial, and every reduction is shown in full. Everything is computed in the browser; a name and a
 birth date are never sent anywhere.
 
 The engine is pure TypeScript with no framework imports
@@ -18,7 +18,7 @@ Lessons [7, 9], Hidden Passion 1, Subconscious Self 7, Balance 2, and a Life
 Path of 3 for 1990-05-15.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="The home page: an astronomical dial set to a sample name, beside the form that sets it to yours" width="720">
+  <img src="docs/screenshot.png" alt="The home page: a nine-hour astronomical clock with a sample name drawn across it, beside the form that draws yours" width="720">
 </p>
 
 ## What it calculates
@@ -50,6 +50,13 @@ own.
 `Reading` object, which is what the site renders. The text for each number
 (meanings, correspondences, the angel-number library) is JSON in
 [`content/data`](content/data).
+
+The clock on every page lives in [`lib/clock`](lib/clock): what it shows
+([`state.ts`](lib/clock/state.ts)) and where each letter stands
+([`geometry.ts`](lib/clock/geometry.ts)) are plain, tested functions. It is
+drawn twice from the same state: a flat SVG that is in the page from the start,
+and a lit WebGL2 clock that takes its place once the page is quiet. Neither
+needs a library.
 
 The site has pages for a full reading, compatibility, forecast, angel numbers
 and a number-by-number encyclopedia.

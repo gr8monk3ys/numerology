@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { NumberOrb } from "@/components/ui/NumberOrb";
-import { Chip } from "@/components/ui/Chip";
+import { starFigure } from "@/lib/clock/geometry";
+import { Figure } from "@/components/clock/Figure";
+import { Words } from "@/components/ui/Chip";
 import { useQueryParam } from "@/lib/hooks/use-query-param";
 
 type Filter = "all" | "single" | "master";
@@ -43,8 +43,8 @@ export function NumbersGrid({ numbers }: { numbers: NumberCardData[] }) {
   );
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between gap-4">
+    <section className="container-page pt-12">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="segmented" role="group" aria-label="Filter numbers">
           {FILTERS.map((f) => (
             <button
@@ -60,31 +60,20 @@ export function NumbersGrid({ numbers }: { numbers: NumberCardData[] }) {
         <span className="label">{visible.length} entries</span>
       </div>
 
-      <div className="divided sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-12 grid gap-x-14 gap-y-12 sm:grid-cols-2 sm:gap-y-20 lg:grid-cols-3">
         {visible.map((n) => (
-          <Link
-            key={n.key}
-            href={`/numbers/${n.key}`}
-            className="cell-hover group relative flex flex-col gap-5 p-6"
-          >
-            <ArrowUpRight className="absolute right-5 top-5 h-4 w-4 text-bone-500 transition-colors group-hover:text-gold-300" />
-            <div className="flex items-center gap-4">
-              <NumberOrb value={n.key} size="md" isMaster={n.isMaster} />
-              <div>
-                <h3 className="text-xl">{n.title}</h3>
-                <span className="label">{n.isMaster ? "Master number" : "Root number"}</span>
-              </div>
-            </div>
-            {n.summary && (
-              <p className="line-clamp-3 text-base leading-relaxed text-bone-300">{n.summary}</p>
-            )}
-            <div className="mt-auto flex flex-wrap items-center gap-1.5">
-              {n.tarot && <Chip tone="muted">{n.tarot}</Chip>}
-              {n.element && <Chip tone="muted">{n.element}</Chip>}
-            </div>
-          </Link>
+          <li key={n.key} className="entry">
+            <Link href={`/numbers/${n.key}`} className="star">
+              <Figure threads={[{ points: starFigure(Number(n.key)), tone: n.isMaster ? "ember" : "leaf" }]} />
+              <span className="star-value">{n.key}</span>
+              <h2 className="star-name font-sans text-2xl font-semibold leading-tight">{n.title}</h2>
+            </Link>
+            {n.isMaster && <p className="mt-2 text-ember-300">Master number</p>}
+            {n.summary && <p className="mt-2 text-bone-200">{n.summary}</p>}
+            <Words className="mt-2" items={[n.tarot, n.element].filter((w) => w !== undefined)} />
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }

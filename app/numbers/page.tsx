@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
+import { NumbersStage } from "@/components/numbers/NumbersStage";
 import { NumbersGrid, type NumberCardData } from "@/components/numbers/NumbersGrid";
 import { lifePathMeanings, correspondences, CORE_NUMBER_KEYS, pick } from "@/lib/content";
-import { PageHeader } from "@/components/ui/SectionHeading";
 
 export const metadata: Metadata = pageMetadata("/numbers");
 
@@ -22,13 +22,9 @@ const NUMBERS: NumberCardData[] = CORE_NUMBER_KEYS.map((key) => {
 
 export default function NumbersIndexPage() {
   return (
-    <div className="container-page py-14 sm:py-20">
-      <PageHeader
-        title={<>Meanings of the <em>numbers</em></>}
-        subtitle="Every number is an archetype with its own personality, gifts and shadows. Explore the single digits and the master numbers."
-        className="mb-8"
-      />
+    <>
+      <NumbersStage numbers={NUMBERS.map(({ key, title }) => ({ key, title }))} />
       <NumbersGrid numbers={NUMBERS} />
-    </div>
+    </>
   );
 }

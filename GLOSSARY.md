@@ -105,7 +105,17 @@ A 0-100 harmony score between two Life Paths, with a tier (soulmates, harmonious
 A repeating or patterned sequence (111, 1221, 1234), classified as triple, quadruple, repeating pair, mirror, ascending, descending or plain sequence.
 
 **Dial**:
-The astronomical-clock graphic: nine numerals on the rim, one ring per core number, a hand pointing at the active one.
+The astronomical-clock graphic on every page: nine hours on the rim, a ring of letters inside them, one ring per core number, a hand pointing at the active one. Drawn flat (`ClockFace`) and lit (`lib/clock/gl.ts`) from one `ClockState`.
+
+**Hour**:
+A place on the dial, 1 to 9. A letter stands at the hour of its value; a number rests at the hour it reduces to.
+
+**Figure**:
+The path a name, a date or a number draws across the dial, hour to hour in reading order. The figure's points are the terms of the sum.
+_Avoid_: sigil, constellation
+
+**Star**:
+The figure of a single number: its multiples, each reduced, joined in order.
 
 ## Flagged ambiguities
 

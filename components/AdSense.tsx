@@ -44,7 +44,7 @@ export function AdSlot({ slot, className = "" }: { slot: string; className?: str
     return (
       <aside aria-label="Advertisement" className={`ad-slot ${className}`}>
         <span className="ad-slot-label">Advertisement</span>
-        <div className="ad-slot-placeholder">ad slot {slot}</div>
+        <div className="py-8 text-bone-300">ad slot {slot}</div>
       </aside>
     );
   }

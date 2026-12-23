@@ -1,4 +1,4 @@
-import { buildReading, type Reading } from "@/lib/numerology";
+import { buildReading, type BirthDate, type Reading } from "@/lib/numerology";
 
 export type ReadingField = "fullName" | "birthDate";
 
@@ -9,38 +9,34 @@ export type CastResult =
   | { ok: true; reading: Reading }
   | { ok: false; field: ReadingField; message: string };
 
+/** The one check for a birth date typed as YYYY-MM-DD: every calculator accepts and refuses the same dates. */
+export function readBirthDate(value: string): { ok: true; birth: BirthDate } | { ok: false; message: string } {
+  if (!value) return { ok: false, message: "Please enter your date of birth." };
+  const [year, month, day] = value.split("-").map(Number);
+  if (year === undefined || month === undefined || day === undefined || !isRealDate(year, month, day)) {
+    return { ok: false, message: "That date doesn’t look right. Use the date picker, or type it as YYYY-MM-DD." };
+  }
+  if (year < MIN_BIRTH_YEAR || year > MAX_BIRTH_YEAR) {
+    return { ok: false, message: `Please enter a birth year between ${MIN_BIRTH_YEAR} and ${MAX_BIRTH_YEAR}.` };
+  }
+  return { ok: true, birth: { year, month, day } };
+}
+
 /** Validate the two form fields (birth date as YYYY-MM-DD) and build the reading. */
 export function castReading(fullName: string, birthDate: string, yAsVowel = false): CastResult {
   const cleanName = fullName.trim();
   if (cleanName.replace(/[^a-zA-Z]/g, "").length < 2) {
     return { ok: false, field: "fullName", message: "Please enter your full birth name." };
   }
-  if (!birthDate) {
-    return { ok: false, field: "birthDate", message: "Please enter your date of birth." };
-  }
-  const [year, month, day] = birthDate.split("-").map(Number);
-  if (year === undefined || month === undefined || day === undefined || !isRealDate(year, month, day)) {
-    return {
-      ok: false,
-      field: "birthDate",
-      message: "That date doesn’t look right. Use the date picker, or type it as YYYY-MM-DD.",
-    };
-  }
-  if (year < MIN_BIRTH_YEAR || year > MAX_BIRTH_YEAR) {
-    return {
-      ok: false,
-      field: "birthDate",
-      message: `Please enter a birth year between ${MIN_BIRTH_YEAR} and ${MAX_BIRTH_YEAR}.`,
-    };
-  }
-  const now = new Date();
+  const date = readBirthDate(birthDate);
+  if (!date.ok) return { ok: false, field: "birthDate", message: date.message };
   return {
     ok: true,
     reading: buildReading({
       fullName: cleanName,
-      birth: { year, month, day },
+      birth: date.birth,
       yAsVowel,
-      today: { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() },
+      today: calendarDate(),
     }),
   };
 }
@@ -65,6 +61,18 @@ export function clearCarriedReadingInput(): void {
 
 // Round-trip through Date so 31 February is refused, not rolled into March.
 function isRealDate(year: number, month: number, day: number): boolean {
-  const parsed = new Date(Date.UTC(year, month - 1, day));
+  const parsed = new Date(0);
+  // Not Date.UTC: it reads the years 0 to 99 as 1900 to 1999, and 0019 would be called a mistyped date.
+  parsed.setUTCFullYear(year, month - 1, day);
   return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
+}
+
+/** Whole years lived by `today`. */
+export function ageOn(birth: BirthDate, today: BirthDate): number {
+  const hadBirthday = today.month > birth.month || (today.month === birth.month && today.day >= birth.day);
+  return today.year - birth.year - (hadBirthday ? 0 : 1);
+}
+
+export function calendarDate(date = new Date()): BirthDate {
+  return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
 }

@@ -1,118 +1,68 @@
-"use client";
-
-import { useState } from "react";
-import { Plus } from "lucide-react";
-import clsx from "clsx";
-import { NumberOrb } from "@/components/ui/NumberOrb";
-import { Chip } from "@/components/ui/Chip";
+import type { Point } from "@/lib/clock/geometry";
 import type { NumberInsight } from "@/lib/numerology";
 import type { NumberMeaning } from "@/lib/content";
+import { Figure } from "@/components/clock/Figure";
+import { Chip, Words } from "@/components/ui/Chip";
+import { More } from "@/components/ui/More";
+import { Traits } from "@/components/ui/Traits";
 
 export interface NumberCardProps {
   label: string;
   insight: NumberInsight;
+  /** What it is summed from, in a sentence. */
+  source: string;
+  /** The whole sum, one line per step. */
+  working: string[];
+  figure: Point[];
   meaning?: NumberMeaning;
-  blurb?: string;
-  defaultOpen?: boolean;
+  /** The heading where there is no meaning entry for this number. */
+  title?: string;
+  open?: boolean;
+  /** Names the state of the clock standing beside the page. */
+  clock: string;
+  children?: React.ReactNode;
 }
 
-export function NumberCard({
-  label,
-  insight,
-  meaning,
-  blurb,
-  defaultOpen = false,
-}: NumberCardProps) {
-  const [open, setOpen] = useState(defaultOpen);
-
+/** One number of a reading: the figure it draws, its sum in full, then what it means. */
+export function NumberCard({ label, insight, source, working, figure, meaning, title, open, clock, children }: NumberCardProps) {
+  const flagged = insight.isMaster || insight.karmicDebt !== null;
   return (
-    <div className={clsx("frame transition-colors", open && "hairline-strong")}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-surface-raised sm:p-5"
-      >
-        <NumberOrb
-          value={insight.value}
-          size="sm"
-          isMaster={insight.isMaster}
-          isKarmic={insight.karmicDebt !== null}
-        />
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-xl">
-            {meaning?.title ?? blurb ?? `Number ${insight.value}`}
-          </h3>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="label">{label}</span>
-            {insight.isMaster && <Chip tone="rubric">Master</Chip>}
-            {insight.karmicDebt && <Chip tone="rubric">Karmic {insight.karmicDebt}</Chip>}
+    <article className="reckoning" data-clock={clock}>
+      <Figure threads={[{ points: figure, tone: flagged ? "ember" : "leaf" }]} />
+      <div className="reckoning-head">
+        <h3 className="flex items-end gap-5">
+          <span className={`numeral text-7xl lg:text-8xl ${flagged ? "text-ember-300" : ""}`}>{insight.value}</span>
+          <span>
+            <span className="label block">{label}</span>
+            <span className="block text-2xl lg:text-3xl">{meaning?.title ?? title ?? `Number ${insight.value}`}</span>
+          </span>
+        </h3>
+      </div>
+      <div className="reckoning-body">
+        <p className="mt-5 text-bone-300">{source}</p>
+        <p className="working mt-1">
+          {working.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </p>
+        {flagged && (
+          <div className="tags mt-1">
+            {insight.isMaster && <Chip tone="ember">Master number, kept whole</Chip>}
+            {insight.karmicDebt && <Chip tone="ember">Carries karmic debt {insight.karmicDebt}</Chip>}
           </div>
-        </div>
-        <span className="hidden font-figures text-base text-bone-500 sm:inline">
-          {insight.steps.join(" → ")}
-        </span>
-        <Plus
-          className={clsx(
-            "h-4 w-4 shrink-0 text-bone-400 transition-transform duration-200 motion-reduce:transition-none",
-            open && "rotate-45 text-gold-300",
-          )}
-        />
-      </button>
-
-      {open && (
-        <div className="space-y-5 border-t hairline px-4 pb-5 pt-4 sm:px-5">
-          {meaning?.keywords && (
-            <div className="flex flex-wrap gap-1.5">
-              {meaning.keywords.map((k) => (
-                <Chip key={k} tone="muted">{k}</Chip>
-              ))}
-            </div>
-          )}
-          {meaning?.summary && (
-            <p className="text-base leading-relaxed text-bone-50">{meaning.summary}</p>
-          )}
-          {meaning?.detailed && (
-            <p className="whitespace-pre-line text-base leading-relaxed text-bone-300">
-              {meaning.detailed}
-            </p>
-          )}
-          {(meaning?.strengths || meaning?.challenges) && (
-            <div className="divided sm:grid-cols-2">
-              {meaning?.strengths && (
-                <div className="p-4">
-                  <h4 className="label mb-3 text-sage-400">Strengths</h4>
-                  <ul className="space-y-1.5 text-base text-bone-200">
-                    {meaning.strengths.map((s) => (
-                      <li key={s} className="flex gap-2.5">
-                        <span aria-hidden="true" className="font-figures text-sage-400">+</span>
-                        {s}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {meaning?.challenges && (
-                <div className="p-4">
-                  <h4 className="label mb-3 text-bone-200">Challenges</h4>
-                  <ul className="space-y-1.5 text-base text-bone-200">
-                    {meaning.challenges.map((c) => (
-                      <li key={c} className="flex gap-2.5">
-                        <span aria-hidden="true" className="font-figures text-bone-400">−</span>
-                        {c}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
-          <p className="font-figures text-base text-bone-500">
-            REDUCTION {insight.steps.join(" → ")}
-            {insight.karmicDebt ? ` · CARRIES KARMIC DEBT ${insight.karmicDebt}` : ""}
-          </p>
-        </div>
-      )}
-    </div>
+        )}
+        {meaning?.summary && <p className="mt-5 text-lg text-bone-50">{meaning.summary}</p>}
+        {children}
+        {meaning && (
+          <div className="mt-2">
+            <More summary={`${label} ${insight.value} in depth`} open={open}>
+              <Words items={meaning.keywords} />
+              {meaning.detailed && <p className="whitespace-pre-line text-bone-200">{meaning.detailed}</p>}
+              <Traits strengths={meaning.strengths} challenges={meaning.challenges} />
+            </More>
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
