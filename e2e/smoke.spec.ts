@@ -10,6 +10,7 @@ test("the home page loads with the dial and the reading form", async ({ page }) 
 
 test("the dial follows a name as it is typed, then shows its six numbers and sums", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("button", { name: "Set the dial" })).toBeEnabled();
   await page.getByLabel("Full name at birth").fill("Thomas John Hancock");
   await expect(dial(page)).toHaveAccessibleName("Dial tracing a name. Its letters sum to 70 so far.");
   await page.getByLabel("Date of birth").fill("1990-05-15");
@@ -23,6 +24,7 @@ test("a reading set on the home page opens in full, and its name and date go now
   const sent: string[] = [];
   page.on("request", (r) => sent.push(decodeURIComponent(r.url()) + (r.postData() ?? "")));
   await page.goto("/");
+  await expect(page.getByRole("button", { name: "Set the dial" })).toBeEnabled();
   await page.getByLabel("Full name at birth").fill("Thomas John Hancock");
   await page.getByLabel("Date of birth").fill("1990-05-15");
   await page.keyboard.press("Enter");
@@ -92,4 +94,103 @@ test("a missing birth date is named, focused and announced", async ({ page }) =>
   await page.getByRole("button", { name: "Cast reading" }).click();
   await expect(page.getByLabel("Date of birth")).toBeFocused();
   await expect(page.getByLabel("Date of birth")).toHaveAccessibleDescription("Please enter your date of birth.");
+});
+
+// The forms carry their own checks (noValidate), so each one has to hold the 1900 to 2099 bounds itself.
+const OUT_OF_RANGE = "Please enter a birth year between 1900 and 2099.";
+
+for (const { path, label, name, button, result } of [
+  { path: "/", label: "Date of birth", name: "Full name at birth", button: "Set the dial", result: "Open your full reading" },
+  { path: "/reading", label: "Date of birth", name: "Full birth name", button: "Cast reading", result: "Core numbers" },
+  { path: "/forecast", label: "Your date of birth", name: null, button: "Reveal cycles", result: "Personal cycles" },
+]) {
+  test(`${path} refuses a birth year out of range`, async ({ page }) => {
+    await page.goto(path);
+    if (name) await page.getByLabel(name).fill("Thomas John Hancock");
+    const date = page.getByLabel(label);
+    for (const outside of ["0019-05-15", "1850-05-15"]) {
+      await date.fill(outside);
+      await page.getByRole("button", { name: button }).click();
+      await expect(date).toBeFocused();
+      await expect(date).toHaveAttribute("aria-invalid", "true");
+      await expect(date).toHaveAccessibleDescription(OUT_OF_RANGE);
+      await expect(page.getByText(result, { exact: true })).toHaveCount(0);
+    }
+  });
+}
+
+test("/compatibility says which date is out of range, and which is missing", async ({ page }) => {
+  await page.goto("/compatibility");
+  const [first, second] = [page.getByLabel("Date of birth").first(), page.getByLabel("Date of birth").last()];
+  const submit = page.getByRole("button", { name: "Reveal compatibility" });
+  await first.fill("1990-05-15");
+  await second.fill("1899-05-15");
+  await submit.click();
+  await expect(second).toBeFocused();
+  await expect(second).toHaveAttribute("aria-invalid", "true");
+  await expect(second).toHaveAccessibleDescription(OUT_OF_RANGE);
+  await expect(first).not.toHaveAttribute("aria-invalid");
+  await expect(page.getByText(/^Harmony between/)).toHaveCount(0);
+
+  await second.fill("");
+  await submit.click();
+  await expect(second).toHaveAccessibleDescription("Please enter both birth dates.");
+  await expect(first).not.toHaveAttribute("aria-invalid");
+});
+
+test("the forecast page is served with the current year on its wheel", async ({ request }) => {
+  const html = (await (await request.get("/forecast")).text()).replaceAll("<!-- -->", "");
+  expect(html.match(/the nine years around (\d+)/)?.[1]).toBe(String(new Date().getFullYear()));
+});
+
+test("the bell button names what each ring is made of", async ({ page }) => {
+  await page.goto("/");
+  const rings = page.getByRole("group", { name: "Turn the clock to a number" });
+  for (const [ring, sounds] of [
+    ["Life Path", "this date"],
+    ["Expression", "this name"],
+    ["Soul Urge", "these vowels"],
+    ["Personality", "these consonants"],
+    ["Birthday", "this day"],
+    ["Maturity", "these two numbers"],
+  ]) {
+    await rings.getByRole("button", { name: ring }).click();
+    await expect(page.getByRole("button", { name: `Hear ${sounds}` })).toBeVisible();
+  }
+});
+
+// A slow phone shows the form well before the page's script has arrived.
+test.describe("before the script arrives", () => {
+  const arriving = async (page: Page, path: string) => {
+    let arrive = () => {};
+    const script = new Promise<void>((resolve) => (arrive = resolve));
+    await page.route(/_next\/static\/.*\.js/, async (route) => {
+      await script;
+      await route.continue();
+    });
+    await page.goto(path, { waitUntil: "commit" });
+    return arrive;
+  };
+
+  for (const { path, fields, button, result } of [
+    { path: "/", fields: { fullName: "Thomas John Hancock", birthDate: "1990-05-15" }, button: "Set the dial", result: "Open your full reading" },
+    { path: "/reading", fields: { fullName: "Thomas John Hancock", birthDate: "1990-05-15" }, button: "Cast reading", result: "Core numbers" },
+    { path: "/compatibility", fields: { "a-date": "1990-05-15", "b-date": "1988-11-28" }, button: "Reveal compatibility", result: "Harmony between" },
+    { path: "/forecast", fields: { birthDate: "1990-05-15" }, button: "Reveal cycles", result: "Personal cycles" },
+  ]) {
+    test(`${path} sends nothing and keeps what was typed`, async ({ page }) => {
+      const sent: string[] = [];
+      page.on("request", (r) => sent.push(decodeURIComponent(r.url()) + (r.postData() ?? "")));
+      const arrive = await arriving(page, path);
+      for (const [field, value] of Object.entries(fields)) await page.locator(`[name="${field}"]`).fill(value);
+      await page.keyboard.press("Enter");
+      const submit = page.getByRole("button", { name: button });
+      await submit.click({ force: true });
+      arrive();
+      // The button wakes with the script, and one press answers with what was typed before it.
+      await submit.click();
+      await expect(page.getByText(result).first()).toBeVisible();
+      expect(sent.filter((s) => /hancock|1990|1988/i.test(s))).toEqual([]);
+    });
+  }
 });

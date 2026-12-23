@@ -73,6 +73,8 @@ export interface CoreRing {
   /** The letters or digits this number is summed from. */
   letters: string;
   figure: Point[];
+  /** What the figure is struck from, as the bell button says it. */
+  struckFrom: string;
 }
 
 /** The six rings of a reading, outermost first. The order never changes across the site. */
@@ -93,15 +95,16 @@ export function coreRings(reading: Reading): CoreRing[] {
     working: string,
     source: string,
     figure: Point[],
+    struckFrom: string,
     from = "",
-  ): CoreRing => ({ label, insight, working: working.split("; "), source, figure, letters: from });
+  ): CoreRing => ({ label, insight, working: working.split("; "), source, figure, struckFrom, letters: from });
   return [
-    row("Life Path", c.lifePath, w.lifePath, "The direction of your life, summed from your birth date.", digitsFigure([...digits(month), ...digits(day), ...digits(year)])),
-    row("Expression", c.expression, w.expression, "Your natural talents, summed from every letter of your name.", lettersFigure(all), all),
-    row("Soul Urge", c.soulUrge, w.soulUrge, "Your heart’s desire, summed from the vowels.", lettersFigure(vowels), vowels),
-    row("Personality", c.personality, w.personality, "The self you show the world, summed from the consonants.", lettersFigure(consonants), consonants),
-    row("Birthday", c.birthday, w.birthday, "The gift of the day you were born.", digitsFigure(digits(day))),
-    row("Maturity", c.maturity, w.maturity, "Who you become: Life Path and Expression together.", digitsFigure([c.lifePath.value, c.expression.value])),
+    row("Life Path", c.lifePath, w.lifePath, "The direction of your life, summed from your birth date.", digitsFigure([...digits(month), ...digits(day), ...digits(year)]), "this date"),
+    row("Expression", c.expression, w.expression, "Your natural talents, summed from every letter of your name.", lettersFigure(all), "this name", all),
+    row("Soul Urge", c.soulUrge, w.soulUrge, "Your heart’s desire, summed from the vowels.", lettersFigure(vowels), "these vowels", vowels),
+    row("Personality", c.personality, w.personality, "The self you show the world, summed from the consonants.", lettersFigure(consonants), "these consonants", consonants),
+    row("Birthday", c.birthday, w.birthday, "The gift of the day you were born.", digitsFigure(digits(day)), "this day"),
+    row("Maturity", c.maturity, w.maturity, "Who you become: Life Path and Expression together.", digitsFigure([c.lifePath.value, c.expression.value]), "these two numbers"),
   ];
 }
 

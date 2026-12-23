@@ -6,11 +6,12 @@ import { ArrowRight } from "lucide-react";
 import clsx from "clsx";
 import type { Reading } from "@/lib/numerology";
 import { coreRings, nameClock, readingClock } from "@/lib/clock/state";
-import { castReading, carryReadingInput, MAX_BIRTH_YEAR, MIN_BIRTH_YEAR, type ReadingField } from "@/lib/reading-input";
+import { castReading, carryReadingInput, MAX_BIRTH_YEAR, MIN_BIRTH_YEAR, typedIn, type ReadingField } from "@/lib/reading-input";
 import { Clock, type ClockHandle } from "@/components/clock/Clock";
 import { HearFigure } from "@/components/clock/HearFigure";
 import { Chip } from "@/components/ui/Chip";
 import { revealResult } from "@/components/ui/scroll";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 /** The ring whose figure is the whole name. */
 const EXPRESSION = 1;
@@ -58,9 +59,13 @@ export function HomeWatch({ sample }: { sample: Reading }) {
     return () => watcher.disconnect();
   }, []);
 
-  function handleSubmit(e: FormEvent) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const result = castReading(fullName, birthDate);
+    const typed = typedIn(e.currentTarget);
+    const [name, date] = [typed("fullName"), typed("birthDate")];
+    setFullName(name);
+    setBirthDate(date);
+    const result = castReading(name, date);
     if (!result.ok) {
       setError({ field: result.field, message: result.message });
       (result.field === "fullName" ? fullNameRef : birthDateRef).current?.focus();
@@ -68,7 +73,7 @@ export function HomeWatch({ sample }: { sample: Reading }) {
     }
     setError(null);
     setTyping(false);
-    setOwn({ reading: result.reading, fullName, birthDate });
+    setOwn({ reading: result.reading, fullName: name, birthDate: date });
     setActive(EXPRESSION);
     setTurn((t) => t + 1);
     revealResult("six-numbers", "nearest");
@@ -132,7 +137,7 @@ export function HomeWatch({ sample }: { sample: Reading }) {
                     aria-describedby={errorFor("birthDate") ? "dial-birth-error" : undefined}
                   />
                 </div>
-                <button type="submit" className="btn btn-primary">Set the dial</button>
+                <SubmitButton className="btn btn-primary">Set the dial</SubmitButton>
               </div>
               {errorFor("birthDate") && <p id="dial-birth-error" className="field-error mt-0 sm:col-span-2">{errorFor("birthDate")}</p>}
               <p className="field-hint sm:col-span-2">Worked out on your device. Your name and birth date are never sent.</p>
@@ -163,7 +168,7 @@ export function HomeWatch({ sample }: { sample: Reading }) {
             </div>
             <div className="mt-3">
               <HearFigure clock={clock} points={state.threads[0]?.points ?? []}>
-                {typing || active !== 0 ? "Hear this name" : "Hear this date"}
+                Hear {typing ? "this name" : rings[active]?.struckFrom}
               </HearFigure>
             </div>
           </div>

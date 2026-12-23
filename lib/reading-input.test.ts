@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, carriedReadingInput, carryReadingInput, castReading, clearCarriedReadingInput } from "./reading-input";
+import { ageOn, carriedReadingInput, carryReadingInput, castReading, clearCarriedReadingInput, readBirthDate } from "./reading-input";
 
 describe("castReading", () => {
   it("builds a reading from a name and an ISO birth date", () => {
@@ -25,6 +25,17 @@ describe("castReading", () => {
     expect(carriedReadingInput()).toEqual({ fullName: "Ada Byron", birthDate: "1990-12-10" });
     clearCarriedReadingInput();
     expect(carriedReadingInput()).toBeNull();
+  });
+});
+
+describe("readBirthDate", () => {
+  it("gives every calculator the same date and the same refusals", () => {
+    expect(readBirthDate("1990-05-15")).toEqual({ ok: true, birth: { year: 1990, month: 5, day: 15 } });
+    expect(readBirthDate("")).toEqual({ ok: false, message: "Please enter your date of birth." });
+    for (const outside of ["0019-05-15", "1899-12-31", "2100-01-01"]) {
+      expect(readBirthDate(outside), outside).toEqual({ ok: false, message: "Please enter a birth year between 1900 and 2099." });
+    }
+    expect(readBirthDate("1990-02-31")).toMatchObject({ ok: false, message: expect.stringContaining("doesn’t look right") });
   });
 });
 

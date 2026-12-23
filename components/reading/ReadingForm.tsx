@@ -6,6 +6,7 @@ import { ArrowRight, RotateCcw } from "lucide-react";
 import type { Reading } from "@/lib/numerology";
 import {
   castReading,
+  typedIn,
   carriedReadingInput,
   clearCarriedReadingInput,
   type ReadingField,
@@ -13,6 +14,7 @@ import {
 import { coreRings, nameClock, readingClock } from "@/lib/clock/state";
 import { Stage } from "@/components/clock/Stage";
 import { revealResult } from "@/components/ui/scroll";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 // The results pull in every meaning, tarot and zodiac dataset. They are only
 // needed once a reading is cast, so they load then — and start loading as soon
@@ -56,11 +58,17 @@ export function ReadingForm() {
     (field === "fullName" ? fullNameRef : birthDateRef).current?.focus();
   }
 
-  function handleSubmit(e: FormEvent) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const typed = typedIn(e.currentTarget);
+    const [name, date] = [typed("fullName"), typed("birthDate")];
+    setFullName(name);
+    setBirthDate(date);
+    const yCounts = typed("yAsVowel") !== "";
+    setYAsVowel(yCounts);
     setError(null);
 
-    const result = castReading(fullName, birthDate, yAsVowel);
+    const result = castReading(name, date, yCounts);
     if (!result.ok) {
       fail(result.field, result.message);
       return;
@@ -167,10 +175,10 @@ export function ReadingForm() {
           </label>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <button type="submit" className="btn btn-primary">
+            <SubmitButton className="btn btn-primary">
               {reading ? "Recalculate" : "Cast reading"}
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </SubmitButton>
             {reading && (
               <button type="button" onClick={reset} className="btn btn-quiet">
                 <RotateCcw className="h-4 w-4" />

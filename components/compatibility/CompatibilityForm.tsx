@@ -7,8 +7,10 @@ import { lifePathNumber, computeCompatibility } from "@/lib/numerology";
 import { compatibilityProfiles } from "@/lib/content/compatibility-profiles";
 import { hourOf } from "@/lib/clock/geometry";
 import { pairClock } from "@/lib/clock/state";
+import { MAX_BIRTH_YEAR, MIN_BIRTH_YEAR, readBirthDate, typedIn } from "@/lib/reading-input";
 import { Stage } from "@/components/clock/Stage";
 import { revealResult } from "@/components/ui/scroll";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import type { Outcome } from "@/components/compatibility/CompatibilityReport";
 
 // The report (and the meaning datasets it reads) loads on demand, starting as
@@ -24,19 +26,18 @@ interface Person {
 
 const emptyPerson: Person = { name: "", date: "" };
 const REPORT = "compatibility-report";
+const PEOPLE = ["a", "b"] as const;
 
 function lifePathOf(p: Person): number | null {
-  if (!p.date) return null;
-  const [y, m, d] = p.date.split("-").map(Number);
-  // A year half typed (0019) is not a date yet.
-  if (!y || !m || !d || y < 1900) return null;
-  return lifePathNumber({ year: y, month: m, day: d }).value;
+  // A year half typed (0019) is out of range, so the clock waits for the rest.
+  const date = readBirthDate(p.date);
+  return date.ok ? lifePathNumber(date.birth).value : null;
 }
 
 export function CompatibilityForm() {
   const [a, setA] = useState<Person>(emptyPerson);
   const [b, setB] = useState<Person>(emptyPerson);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ message: string; fields: string[] } | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const dateRefs = { a: useRef<HTMLInputElement>(null), b: useRef<HTMLInputElement>(null) };
 
@@ -49,19 +50,33 @@ export function CompatibilityForm() {
   const example = aPath === null && bPath === null;
   const clock = useMemo(() => (example ? pairClock(3, 7) : pairClock(aPath, bPath, settled)), [example, aPath, bPath, settled]);
 
-  function handleSubmit(e: FormEvent) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const typed = typedIn(e.currentTarget);
+    const now = {
+      a: { name: typed("a-name"), date: typed("a-date") },
+      b: { name: typed("b-name"), date: typed("b-date") },
+    };
+    setA(now.a);
+    setB(now.b);
     setError(null);
-    if (aPath === null || bPath === null) {
-      setError("Please enter both birth dates.");
-      // Focus the first date that is missing, so the error lands on its field.
-      (aPath === null ? dateRefs.a : dateRefs.b).current?.focus();
+    const refused = PEOPLE.flatMap((id) => {
+      const read = readBirthDate(now[id].date);
+      return read.ok ? [] : [{ id, missing: !now[id].date, message: read.message }];
+    });
+    const [aNumber, bNumber] = [lifePathOf(now.a), lifePathOf(now.b)];
+    if (aNumber === null || bNumber === null) {
+      // Ask for a missing date first. With both filled in, say what is wrong with the refused one.
+      const missing = refused.filter((r) => r.missing);
+      const at = missing.length ? missing : refused;
+      setError({ message: missing.length ? "Please enter both birth dates." : (refused[0]?.message ?? ""), fields: at.map((r) => r.id) });
+      if (at[0]) dateRefs[at[0].id].current?.focus();
       return;
     }
     setOutcome({
-      result: computeCompatibility(aPath, bPath, compatibilityProfiles),
-      aLabel: a.name.trim() || "Person A",
-      bLabel: b.name.trim() || "Person B",
+      result: computeCompatibility(aNumber, bNumber, compatibilityProfiles),
+      aLabel: now.a.name.trim() || "Person A",
+      bLabel: now.b.name.trim() || "Person B",
     });
     setTurn((t) => t + 1);
     // The report loads on demand: wait for it, so there is something to bring into view.
@@ -104,10 +119,10 @@ export function CompatibilityForm() {
                     name={`${id}-date`}
                     type="date"
                     value={p.date}
-                    aria-invalid={error && !p.date ? true : undefined}
-                    aria-describedby={error && !p.date ? "compat-error" : undefined}
-                    min="1900-01-01"
-                    max="2099-12-31"
+                    aria-invalid={error?.fields.includes(id) ? true : undefined}
+                    aria-describedby={error?.fields.includes(id) ? "compat-error" : undefined}
+                    min={`${MIN_BIRTH_YEAR}-01-01`}
+                    max={`${MAX_BIRTH_YEAR}-12-31`}
                     onChange={(e) => {
                       const { value } = e.target;
                       set((prev) => ({ ...prev, date: value }));
@@ -139,14 +154,14 @@ export function CompatibilityForm() {
           <div role="alert">
             {error && (
               <p id="compat-error" className="field-error">
-                {error}
+                {error.message}
               </p>
             )}
           </div>
-          <button type="submit" className="btn btn-primary mt-6">
+          <SubmitButton className="btn btn-primary mt-6">
             Reveal compatibility
             <ArrowRight className="h-4 w-4" />
-          </button>
+          </SubmitButton>
           <p className="field-hint mt-4">Worked out on your device. Names and birth dates are never sent.</p>
         </form>
       </Stage>
